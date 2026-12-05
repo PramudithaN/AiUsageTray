@@ -11,6 +11,9 @@ public sealed class AppSettings
     public int CriticalThresholdPercent { get; set; } = 95;
     public bool RunAtStartup { get; set; } = false;
     public bool UseBrowserCookies { get; set; } = true;
+    public bool ShowTaskbarPill { get; set; } = true;
+    public double? PillLeft { get; set; }
+    public double? PillTop { get; set; }
 
     public bool EnableClaude { get; set; } = true;
     public bool EnableCopilot { get; set; } = true;

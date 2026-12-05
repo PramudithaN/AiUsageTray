@@ -16,6 +16,7 @@ public partial class SettingsWindow : Window
         _settings = settings;
 
         RunAtStartupCheck.IsChecked = StartupService.IsEnabled();
+        ShowPillCheck.IsChecked = settings.ShowTaskbarPill;
         UseBrowserCookiesCheck.IsChecked = settings.UseBrowserCookies;
         EnableToastsCheck.IsChecked = settings.EnableToastAlerts;
 
@@ -35,6 +36,7 @@ public partial class SettingsWindow : Window
         _settings.RunAtStartup = startup;
         StartupService.SetEnabled(startup);
 
+        _settings.ShowTaskbarPill = ShowPillCheck.IsChecked == true;
         _settings.UseBrowserCookies = UseBrowserCookiesCheck.IsChecked == true;
         _settings.EnableToastAlerts = EnableToastsCheck.IsChecked == true;
 

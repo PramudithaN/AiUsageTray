@@ -18,6 +18,7 @@ public partial class App : Application
     private PollingCoordinator? _coordinator;
     private FlyoutViewModel? _viewModel;
     private UsageFlyoutWindow? _flyout;
+    private TaskbarPillWindow? _pill;
     private AppSettings _settings = new();
 
     protected override void OnStartup(StartupEventArgs e)
@@ -51,11 +52,25 @@ public partial class App : Application
         _trayIcon = new TaskbarIcon
         {
             ToolTipText = "AI Usage Monitor (loading...)",
-            Icon = TrayIconRenderer.CreateRingIcon(null),
+            Icon = TrayIconRenderer.CreateRingIcon(null, null),
             ContextMenu = BuildContextMenu()
         };
         _trayIcon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
         _trayIcon.ForceCreate();
+
+        _pill = new TaskbarPillWindow();
+        _pill.PillClicked += ToggleFlyout;
+        _pill.PillMoved += (left, top) =>
+        {
+            _settings.PillLeft = left;
+            _settings.PillTop = top;
+            _settings.Save();
+        };
+        if (_settings.ShowTaskbarPill)
+        {
+            _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
+            _pill.Show();
+        }
 
         _coordinator = new PollingCoordinator(providers, () => _settings);
         _coordinator.UsagesUpdated += OnUsagesUpdated;
@@ -68,16 +83,20 @@ public partial class App : Application
         {
             _viewModel?.UpdateProviders(usages);
 
-            var percentages = usages
+            var topProvider = usages
                 .Where(u => u.UsedPercentage.HasValue)
-                .Select(u => u.UsedPercentage!.Value)
-                .ToList();
+                .OrderByDescending(u => u.UsedPercentage!.Value)
+                .FirstOrDefault()
+                ?? usages.FirstOrDefault(u => u.Status == ProviderStatus.Ok);
 
-            double? maxPct = percentages.Count > 0 ? percentages.Max() : null;
+            double? maxPct = topProvider?.UsedPercentage;
+            string? topId = topProvider?.Id;
+
+            _pill?.UpdateDisplay(topId, topProvider?.DisplayName, maxPct);
 
             if (_trayIcon is not null)
             {
-                _trayIcon.Icon = TrayIconRenderer.CreateRingIcon(maxPct);
+                _trayIcon.Icon = TrayIconRenderer.CreateRingIcon(topId, maxPct);
                 var activeUsages = usages.Where(u => u.Status != ProviderStatus.NotConfigured).ToList();
                 string tooltip = activeUsages.Count > 0
                     ? string.Join(Environment.NewLine, activeUsages.Select(u => $"{u.DisplayName}: {u.PercentageDisplay} ({u.UsageSummary})"))
@@ -127,6 +146,18 @@ public partial class App : Application
         win.SettingsSaved += updated =>
         {
             _settings = updated;
+            if (_pill is not null)
+            {
+                if (_settings.ShowTaskbarPill)
+                {
+                    _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
+                    _pill.Show();
+                }
+                else
+                {
+                    _pill.Hide();
+                }
+            }
             _ = _coordinator?.RefreshNowAsync();
         };
         win.ShowDialog();
@@ -135,6 +166,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _coordinator?.Dispose();
+        _pill?.Close();
         _trayIcon?.Dispose();
         TrayIconRenderer.DisposeLastHandle();
         _httpClient?.Dispose();

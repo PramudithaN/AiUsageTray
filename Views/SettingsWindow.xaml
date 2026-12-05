@@ -150,6 +150,8 @@
                     <StackPanel>
                         <CheckBox x:Name="RunAtStartupCheck" Style="{StaticResource ToggleSwitch}" Content="Run at Windows startup"/>
                         <Border Height="1" Background="#0DFFFFFF"/>
+                        <CheckBox x:Name="ShowPillCheck" Style="{StaticResource ToggleSwitch}" Content="Show percentage pill on taskbar"/>
+                        <Border Height="1" Background="#0DFFFFFF"/>
                         <CheckBox x:Name="UseBrowserCookiesCheck" Style="{StaticResource ToggleSwitch}" Content="Read Chrome/Edge cookies"/>
                         <Border Height="1" Background="#0DFFFFFF"/>
                         <CheckBox x:Name="EnableToastsCheck" Style="{StaticResource ToggleSwitch}" Content="Toast alerts at 80% &amp; 95%"/>
