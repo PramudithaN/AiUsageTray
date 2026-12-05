@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Verify non-admin manifest (asInvoker)
+        shell: pwsh
+        run: |
+          [xml]$manifest = Get-Content app.manifest
+          $level = $manifest.assembly.trustInfo.security.requestedPrivileges.requestedExecutionLevel.level
+          if ($level -ne "asInvoker") {
+            throw "app.manifest requestedExecutionLevel must be 'asInvoker', found '$level'."
+          }
+
+      - name: Build Release
+        run: dotnet build AiUsageTray.csproj -c Release
+
+      - name: Run unit tests
+        run: dotnet run --project Tests/AiUsageTray.Tests.csproj
+
+  pr-title-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Conventional Commit PR title
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|ui|style|refactor|test|ci|chore)(\([a-z0-9._/-]+\))?!?: .{1,72}$'
+          if [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            echo "Invalid PR title: '$PR_TITLE'"
+            echo "Expected Conventional Commits format: <type>(<scope>): <short imperative summary>"
+            echo "Allowed types: feat, fix, docs, ui, style, refactor, test, ci, chore"
+            exit 1
+          fi
