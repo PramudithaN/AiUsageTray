@@ -17,6 +17,7 @@ public sealed class PollingCoordinator : IDisposable
     private DateTime _lastWatcherTrigger = DateTime.MinValue;
 
     public event Action<IReadOnlyList<ProviderUsage>>? UsagesUpdated;
+    public event Action<bool>? RefreshStateChanged;
 
     public PollingCoordinator(IReadOnlyList<IUsageProvider> providers, Func<AppSettings> getSettings)
     {
@@ -34,6 +35,7 @@ public sealed class PollingCoordinator : IDisposable
     public async Task RefreshNowAsync(CancellationToken ct = default)
     {
         if (!await _refreshLock.WaitAsync(0, ct)) return;
+        RefreshStateChanged?.Invoke(true);
         try
         {
             var settings = _getSettings();
@@ -50,6 +52,7 @@ public sealed class PollingCoordinator : IDisposable
         finally
         {
             _refreshLock.Release();
+            RefreshStateChanged?.Invoke(false);
         }
     }
 

@@ -236,8 +236,8 @@
                         <ui:CardControl Margin="0,0,0,8">
                             <ui:CardControl.Header>
                                 <StackPanel>
-                                    <TextBlock Text="Show remaining quota %" FontWeight="Medium"/>
-                                    <TextBlock Text="Display % left instead of % used" FontSize="11.5" Opacity="0.7"/>
+                                    <TextBlock Text="Show % remaining" FontWeight="Medium"/>
+                                    <TextBlock Text="On: % left (e.g. 80% left) · Off: % used (e.g. 20% used)" FontSize="11.5" Opacity="0.7"/>
                                 </StackPanel>
                             </ui:CardControl.Header>
                             <ui:ToggleSwitch x:Name="ShowRemainingCheck"/>

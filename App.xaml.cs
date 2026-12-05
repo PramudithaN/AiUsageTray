@@ -72,6 +72,15 @@ public partial class App : Application
         _trayIcon.ForceCreate();
 
         _coordinator = new PollingCoordinator(providers, () => _settings);
+        _coordinator.RefreshStateChanged += refreshing => Dispatcher.Invoke(() =>
+        {
+            if (_viewModel is null) return;
+            _viewModel.IsRefreshing = refreshing;
+            if (refreshing)
+            {
+                _viewModel.LastUpdatedText = "Refreshing...";
+            }
+        });
         _coordinator.UsagesUpdated += OnUsagesUpdated;
         _coordinator.Start();
 
