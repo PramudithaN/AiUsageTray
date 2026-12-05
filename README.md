@@ -118,6 +118,12 @@ Settings, including optional keys, are saved in
 `%APPDATA%\AiUsageTray\settings.json`. Review the source and protect this file
 as you would other credential-bearing files.
 
+## Security & verification
+
+- **No administrator privileges**: Runs with standard user permissions (`asInvoker`).
+- **Release checksums**: Every GitHub Release includes `SHA256SUMS.txt` for verifying downloaded binaries.
+- **VirusTotal scan (`v1.0.3`)**: [View VirusTotal report](https://www.virustotal.com/gui/file/e3d6b33265e3849e6f6bc669b1159a7a82832eb17b0853a5fad822a7ecfc689f) (SHA-256: `e3d6b33265e3849e6f6bc669b1159a7a82832eb17b0853a5fad822a7ecfc689f`).
+
 ## Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for setup
