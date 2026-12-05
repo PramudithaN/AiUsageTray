@@ -1,8 +1,6 @@
-using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using AiUsageTray.Models;
-using Microsoft.Data.Sqlite;
 
 namespace AiUsageTray.Services.Providers;
 
@@ -104,29 +102,6 @@ public sealed class CursorUsageProvider(HttpClient http) : IUsageProvider
                 Status = ProviderStatus.Error,
                 ErrorMessage = ex.Message
             };
-        }
-    }
-
-    private static string? TryReadCursorDbValue(string key)
-    {
-        string dbPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            @"Cursor\User\globalStorage\state.vscdb");
-
-        if (!File.Exists(dbPath)) return null;
-
-        try
-        {
-            using var conn = new SqliteConnection($"Data Source={dbPath};Mode=ReadOnly");
-            conn.Open();
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT value FROM ItemTable WHERE key = $key LIMIT 1;";
-            cmd.Parameters.AddWithValue("$key", key);
-            return cmd.ExecuteScalar()?.ToString();
-        }
-        catch
-        {
-            return null;
         }
     }
 }

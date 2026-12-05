@@ -18,11 +18,11 @@ The primary logo combines the **3-slice geometric wedge mark** on the left with 
 
 | Variant | Usage | Asset |
 |---|---|---|
-| **Light Background** | Documentation, light surfaces, print, GitHub light theme | [`Assets/logo.png`](../Assets/logo.png) |
-| **Dark Background** | Dark UI surfaces, GitHub dark theme | [`Assets/logo-dark.png`](../Assets/logo-dark.png) |
+| **Light Background** | Documentation, light surfaces, print, GitHub light theme | [`Assets/logo.avif`](../Assets/logo.avif) |
+| **Dark Background** | Dark UI surfaces, GitHub dark theme | [`Assets/logo-dark.avif`](../Assets/logo-dark.avif) |
 
 <p align="center">
-  <img src="../Assets/logo.png" alt="AI-USAGE Primary Logo (Light)" width="340" />
+  <img src="../Assets/logo.avif" alt="AI-USAGE Primary Logo (Light)" width="340" />
 </p>
 
 ### 2.2 Icon Mark (Without Text)
@@ -30,11 +30,10 @@ The primary logo combines the **3-slice geometric wedge mark** on the left with 
 The standalone icon mark is used wherever space is constrained or text is redundant, most notably as the **Windows `.exe` application icon**, window titlebar/taskbar icon, flyout header mark, and About card badge.
 
 <p align="center">
-  <img src="../Assets/app-icon.png" alt="AI-USAGE Icon Mark" width="128" />
+  <img src="../Assets/app-icon.ico" alt="AI-USAGE Icon Mark" width="128" />
 </p>
 
-- **Master PNG**: [`Assets/app-icon.png`](../Assets/app-icon.png) (`512x512` transparent RGBA)
-- **Windows Executable Icon**: [`Assets/app-icon.ico`](../Assets/app-icon.ico) (multi-resolution: `16x16`, `24x24`, `32x32`, `48x48`, `64x64`, `128x128`, `256x256`)
+- **Windows Executable & UI Icon**: [`Assets/app-icon.ico`](../Assets/app-icon.ico) (multi-resolution: `16x16`, `24x24`, `32x32`, `48x48`, `64x64`, `128x128`, `256x256`)
 
 ### 2.3 Clear Space & Minimum Size
 
@@ -45,8 +44,8 @@ The standalone icon mark is used wherever space is constrained or text is redund
 
 ### 2.4 Usage Do's and Don'ts
 
-- **Do** use `Assets/app-icon.ico` / `Assets/app-icon.png` (without text) for the `.exe` icon, window icons, and compact UI chrome.
-- **Do** use `Assets/logo-dark.png` on dark backgrounds (`#0B0C0F`, `#10141C`, GitHub dark mode) and `Assets/logo.png` on light backgrounds.
+- **Do** use `Assets/app-icon.ico` (without text) for the `.exe` icon, window icons, and compact UI chrome.
+- **Do** use `Assets/logo-dark.avif` on dark backgrounds (`#0B0C0F`, `#10141C`, GitHub dark mode) and `Assets/logo.avif` on light backgrounds.
 - **Don't** stretch, skew, rotate, or alter the angle of the three wedge slices.
 - **Don't** recolor the red-to-black gradient of the icon mark or place the dark-text lockup directly on a dark background.
 - **Don't** use the full lockup with text inside the `.exe` icon or at `16x16` to `32x32` px sizes.
@@ -114,7 +113,7 @@ Inside the Windows desktop application (flyout rows, settings controls, tooltips
 ### 5.1 Executable & Window Icon
 
 - **`.csproj` `<ApplicationIcon>`**: Configured to `Assets\app-icon.ico` in [`AiUsageTray.csproj`](../AiUsageTray.csproj) so that `AiUsageTray.exe` embeds the standalone icon mark (without text) in Windows Explorer, shortcuts, and the taskbar.
-- **WPF Window Icon**: `SettingsWindow` references `pack://application:,,,/Assets/app-icon.ico` for its window/taskbar icon, and `AboutPage` + `UsageFlyoutWindow` display `pack://application:,,,/Assets/app-icon.png`.
+- **WPF Window Icon**: `SettingsWindow` references `pack://application:,,,/Assets/app-icon.ico` for its window/taskbar icon, and `AboutPage` + `UsageFlyoutWindow` display `pack://application:,,,/Assets/app-icon.ico`.
 
 ### 5.2 System Tray Icon
 
@@ -126,7 +125,6 @@ Inside the Windows desktop application (flyout rows, settings controls, tooltips
 
 | File | Purpose | Format |
 |---|---|---|
-| [`Assets/app-icon.ico`](../Assets/app-icon.ico) | Windows `.exe` & window icon (no text) | Multi-res `.ico` (`16` to `256` px) |
-| [`Assets/app-icon.png`](../Assets/app-icon.png) | Standalone icon mark for UI & docs (no text) | `512x512` RGBA PNG |
-| [`Assets/logo.png`](../Assets/logo.png) | Full lockup with `AI-USAGE` wordmark (light bg) | Transparent RGBA PNG |
-| [`Assets/logo-dark.png`](../Assets/logo-dark.png) | Full lockup with `AI-USAGE` wordmark (dark bg) | Transparent RGBA PNG |
+| [`Assets/app-icon.ico`](../Assets/app-icon.ico) | Windows `.exe` & window/UI icon (no text) | Multi-res `.ico` (`16` to `256` px) |
+| [`Assets/logo.avif`](../Assets/logo.avif) | Full lockup with `AI-USAGE` wordmark (light bg) | Transparent AVIF |
+| [`Assets/logo-dark.avif`](../Assets/logo-dark.avif) | Full lockup with `AI-USAGE` wordmark (dark bg) | Transparent AVIF |

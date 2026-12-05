@@ -12,6 +12,19 @@
     <AssemblyName>AiUsageTray</AssemblyName>
     <RootNamespace>AiUsageTray</RootNamespace>
     <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>AI Usage Tray</Product>
+    <AssemblyTitle>AI Usage Tray</AssemblyTitle>
+    <Title>AI Usage Tray</Title>
+    <Description>Lightweight Windows system tray monitor for Claude, GitHub Copilot, Cursor, Codex, and Antigravity / Gemini AI usage.</Description>
+    <Company>Pramuditha Nadun</Company>
+    <Authors>Pramuditha Nadun</Authors>
+    <Copyright>Copyright © 2026 Pramuditha Nadun</Copyright>
+    <RepositoryUrl>https://github.com/PramudithaN/AiUsageTray</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/PramudithaN/AiUsageTray</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>

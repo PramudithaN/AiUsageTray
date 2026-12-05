@@ -36,7 +36,7 @@ public static partial class TrayIconRenderer
         Color accentColor = GetProviderColor(providerId);
         float logoCenterY = (barY - scale) / 2f;
         float logoRadius = Math.Min(size * 0.27f, (barY - scale) * 0.41f);
-        DrawProviderLogoAt(g, providerId, accentColor, size / 2f, logoCenterY, logoRadius, size);
+        DrawProviderLogoAt(g, providerId, accentColor, size / 2f, logoCenterY, logoRadius);
 
         // Bottom: sharp pixel-aligned progress bar
         g.SmoothingMode = SmoothingMode.None;
@@ -157,9 +157,9 @@ public static partial class TrayIconRenderer
     };
 
     private static void DrawProviderLogo(Graphics g, string? providerId, Color color, int size) =>
-        DrawProviderLogoAt(g, providerId, color, size / 2f, size / 2f, size * 0.23f, size);
+        DrawProviderLogoAt(g, providerId, color, size / 2f, size / 2f, size * 0.23f);
 
-    private static void DrawProviderLogoAt(Graphics g, string? providerId, Color color, float cx, float cy, float r, int size)
+    private static void DrawProviderLogoAt(Graphics g, string? providerId, Color color, float cx, float cy, float r)
     {
         using var brush = new SolidBrush(color);
 

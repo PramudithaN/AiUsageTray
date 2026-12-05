@@ -22,8 +22,6 @@ public sealed class AppSettings
 
     // Optional manual fallbacks
     public string? GitHubPat { get; set; }
-    public string? AnthropicApiKey { get; set; }
-    public string? OpenAiApiKey { get; set; }
     public string? GeminiApiKey { get; set; }
 
     private static readonly string SettingsDir =

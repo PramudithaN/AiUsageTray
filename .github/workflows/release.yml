@@ -1,0 +1,97 @@
+name: Release Windows Binaries
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Run unit tests
+        run: dotnet run --project Tests/AiUsageTray.Tests.csproj
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "${{ inputs.tag }}" }
+          $ver = $tag.TrimStart('v')
+          if ($ver -notmatch '^\d+\.\d+\.\d+$') { $ver = "1.0.0" }
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+          echo "ver=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Publish win-x64 and win-arm64
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $ver = "${{ steps.version.outputs.ver }}"
+          foreach ($rid in @("win-x64", "win-arm64")) {
+            $outDir = "publish/$rid"
+            dotnet publish AiUsageTray.csproj `
+              -c Release `
+              -r $rid `
+              --self-contained true `
+              -p:PublishSingleFile=true `
+              -p:IncludeNativeLibrariesForSelfExtract=true `
+              -p:EnableCompressionInSingleFile=false `
+              -p:Version=$ver `
+              -p:AssemblyVersion="$ver.0" `
+              -p:FileVersion="$ver.0" `
+              -o $outDir
+
+            $exeOut = "dist/AiUsageTray-$rid.exe"
+            Copy-Item "$outDir/AiUsageTray.exe" $exeOut -Force
+            Compress-Archive -Path $exeOut -DestinationPath "dist/AiUsageTray-$rid.zip" -Force
+          }
+
+          Get-FileHash dist/AiUsageTray-* -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content -Path dist/SHA256SUMS.txt -Encoding UTF8
+
+      - name: Upload unsigned artifacts (SignPath-ready)
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-binaries
+          path: dist/*
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: AI Usage Tray ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            ## Downloads
+            - **Windows (x64 — most PCs):** `AiUsageTray-win-x64.exe` (or `AiUsageTray-win-x64.zip`)
+            - **Windows (ARM64):** `AiUsageTray-win-arm64.exe` (or `AiUsageTray-win-arm64.zip`)
+            - **Checksums:** `SHA256SUMS.txt`
+
+            No installation or admin rights required (`asInvoker`).
+            If enabling **Run at startup**, move `AiUsageTray.exe` to a permanent folder (outside `Downloads`) first.
+
+            > **Note on Windows SmartScreen:** Until code signing is enabled, Windows may show *"Windows protected your PC"* on first launch — click **More info → Run anyway**.
+          files: |
+            dist/AiUsageTray-win-x64.exe
+            dist/AiUsageTray-win-x64.zip
+            dist/AiUsageTray-win-arm64.exe
+            dist/AiUsageTray-win-arm64.zip
+            dist/SHA256SUMS.txt

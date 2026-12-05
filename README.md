@@ -103,7 +103,7 @@ dotnet run --project Tests\AiUsageTray.Tests.csproj -- --live
 | [`Models`](Models) | Settings and usage models |
 | [`Services`](Services) | Provider integrations, polling, tray rendering, and local discovery |
 | [`ViewModels`](ViewModels) | Flyout state |
-| [`Views`](Views) | Flyout, settings, and taskbar pill |
+| [`Views`](Views) | Flyout and settings windows |
 | [`Tests`](Tests) | Focused Antigravity quota checks |
 
 ## Privacy and local data
