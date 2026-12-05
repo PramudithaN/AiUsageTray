@@ -16,24 +16,7 @@ public static partial class TrayIconRenderer
     private const int SmCxSmIcon = 49;
     private static nint _lastIconHandle;
 
-    // Crisp 3x6 digits + 4x6 '%' glyph for native 16x16+ bottom-half rendering
-    private static readonly Dictionary<char, string[]> Glyphs6px = new()
-    {
-        ['0'] = ["111", "101", "101", "101", "101", "111"],
-        ['1'] = ["010", "110", "010", "010", "010", "111"],
-        ['2'] = ["111", "001", "111", "100", "100", "111"],
-        ['3'] = ["111", "001", "111", "001", "001", "111"],
-        ['4'] = ["101", "101", "111", "001", "001", "001"],
-        ['5'] = ["111", "100", "111", "001", "001", "111"],
-        ['6'] = ["111", "100", "111", "101", "101", "111"],
-        ['7'] = ["111", "001", "001", "010", "010", "010"],
-        ['8'] = ["111", "101", "111", "101", "101", "111"],
-        ['9'] = ["111", "101", "111", "001", "001", "111"],
-        ['-'] = ["000", "000", "111", "000", "000", "000"],
-        ['%'] = ["1001", "0001", "0010", "0100", "1000", "1001"]
-    };
-
-    public static Icon CreateLogoWithPercentIcon(string? providerId, double? maxUsagePercent)
+    public static Icon CreateLogoWithBarIcon(string? providerId, double? maxUsagePercent)
     {
         int size = Math.Clamp(GetSystemMetrics(SmCxSmIcon), 16, 64);
         int scale = Math.Max(1, size / 16);
@@ -42,56 +25,45 @@ public static partial class TrayIconRenderer
         using var g = Graphics.FromImage(bitmap);
         g.Clear(Color.Transparent);
 
-        // Top half: crisp provider logo
+        int barH = Math.Max(2, 2 * scale);
+        int barY = size - barH - scale;
+        int barX = scale;
+        int barW = size - scale * 2;
+
+        // Upper area: crisp centered provider logo
         g.SmoothingMode = SmoothingMode.AntiAlias;
         Color accentColor = GetProviderColor(providerId);
-        DrawProviderLogoAt(g, providerId, accentColor, size / 2f, size * 0.25f, size * 0.22f, size);
+        float logoCenterY = (barY - scale) / 2f;
+        float logoRadius = Math.Min(size * 0.28f, (barY - scale) * 0.44f);
+        DrawProviderLogoAt(g, providerId, accentColor, size / 2f, logoCenterY, logoRadius, size);
 
-        // Bottom half: pixel-aligned digits + '%'
+        // Bottom: sharp pixel-aligned progress bar
         g.SmoothingMode = SmoothingMode.None;
-        string text = maxUsagePercent.HasValue
-            ? $"{Math.Clamp(Math.Round(maxUsagePercent.Value), 0, 100):0}%"
-            : "--";
-
-        int gap = scale;
-        int charH = 6 * scale;
-        int totalW = 0;
-        for (int i = 0; i < text.Length; i++)
+        using (var trackBrush = new SolidBrush(Color.FromArgb(190, 51, 65, 85)))
         {
-            var gl = Glyphs6px.TryGetValue(text[i], out var found) ? found : Glyphs6px['-'];
-            totalW += gl[0].Length * scale;
-            if (i < text.Length - 1) totalW += gap;
+            g.FillRectangle(trackBrush, barX, barY, barW, barH);
         }
 
-        int startX = Math.Max(0, (size - totalW) / 2);
-        int startY = size - charH - scale;
-
-        Color textColor = maxUsagePercent switch
+        if (maxUsagePercent.HasValue)
         {
-            >= 90 => Color.FromArgb(255, 254, 202, 202),
-            >= 70 => Color.FromArgb(255, 254, 240, 138),
-            _ => Color.White
-        };
-
-        using (var digitBrush = new SolidBrush(textColor))
-        {
-            int curX = startX;
-            for (int i = 0; i < text.Length; i++)
+            double pct = Math.Clamp(maxUsagePercent.Value, 0, 100);
+            Color barColor = pct switch
             {
-                var glyph = Glyphs6px.TryGetValue(text[i], out var found) ? found : Glyphs6px['-'];
-                int w = glyph[0].Length;
-                for (int row = 0; row < glyph.Length; row++)
-                {
-                    for (int col = 0; col < w; col++)
-                    {
-                        if (glyph[row][col] == '1')
-                        {
-                            g.FillRectangle(digitBrush, curX + col * scale, startY + row * scale, scale, scale);
-                        }
-                    }
-                }
-                curX += w * scale + gap;
+                >= 90 => Color.FromArgb(255, 239, 68, 68),
+                >= 70 => Color.FromArgb(255, 245, 158, 11),
+                _ => accentColor
+            };
+            int fillW = Math.Max(pct > 0 ? scale : 0, (int)Math.Round(barW * (pct / 100.0)));
+            if (fillW > 0)
+            {
+                using var fillBrush = new SolidBrush(barColor);
+                g.FillRectangle(fillBrush, barX, barY, fillW, barH);
             }
+        }
+        else
+        {
+            using var idleBrush = new SolidBrush(accentColor);
+            g.FillRectangle(idleBrush, barX, barY, barW, barH);
         }
 
         nint hIcon = bitmap.GetHicon();

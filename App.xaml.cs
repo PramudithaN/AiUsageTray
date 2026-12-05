@@ -109,7 +109,7 @@ public partial class App : Application
 
     private System.Drawing.Icon RenderTrayIcon(string? topId, double? maxPct) =>
         _settings.ShowTaskbarPill
-            ? TrayIconRenderer.CreateLogoWithPercentIcon(topId, maxPct)
+            ? TrayIconRenderer.CreateLogoWithBarIcon(topId, maxPct)
             : TrayIconRenderer.CreateRingIcon(topId, maxPct);
 
     private void ApplyDisplayMode()

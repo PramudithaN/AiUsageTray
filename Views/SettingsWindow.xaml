@@ -150,8 +150,8 @@
                     <StackPanel>
                         <CheckBox x:Name="ShowPillCheck" Style="{StaticResource ToggleSwitch}">
                             <StackPanel>
-                                <TextBlock Text="Show percentage on taskbar" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold"/>
-                                <TextBlock Text="Display live usage % beside the system tray" Foreground="#94A3B8" FontSize="11"/>
+                                <TextBlock Text="Logo + progress bar style" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="Use bottom progress bar instead of circular ring" Foreground="#94A3B8" FontSize="11"/>
                             </StackPanel>
                         </CheckBox>
                         <Border Height="1" Background="#1AFFFFFF"/>
