@@ -117,3 +117,8 @@ loopback service; it does not send its daemon token to a remote service.
 Settings, including optional keys, are saved in
 `%APPDATA%\AiUsageTray\settings.json`. Review the source and protect this file
 as you would other credential-bearing files.
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for setup
+instructions, project rules, and commit guidelines before opening a pull request.
