@@ -348,7 +348,10 @@
                                     <Viewbox Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center">
                                         <Path Width="24" Height="24" Stretch="Uniform" Fill="{DynamicResource TextFillColorPrimaryBrush}" Data="M21.92 10.75a6.68 6.68 0 0 0-.59-1.64A7.94 7.94 0 0 0 14.37 4h-4.74a7.94 7.94 0 0 0-6.96 5.11 6.68 6.68 0 0 0-.59 1.64A3.46 3.46 0 0 0 0 13.84v2.32a3.46 3.46 0 0 0 2.08 3.17A9.85 9.85 0 0 0 12 22a9.85 9.85 0 0 0 9.92-2.67A3.46 3.46 0 0 0 24 16.16v-2.32a3.46 3.46 0 0 0-2.08-3.09ZM9.5 16.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/>
                                     </Viewbox>
-                                    <TextBlock Text="GitHub Copilot" VerticalAlignment="Center" FontWeight="Medium"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="GitHub Copilot" FontWeight="Medium"/>
+                                        <TextBlock Text="Sign in via API &amp; Cookies tab, or gh CLI" FontSize="11" Opacity="0.65"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </ui:CardControl.Header>
                             <ui:ToggleSwitch x:Name="CopilotCheck"/>
@@ -381,8 +384,21 @@
                             <ui:ToggleSwitch x:Name="UseBrowserCookiesCheck"/>
                         </ui:CardControl>
 
+                        <ui:CardControl Margin="0,0,0,10">
+                            <ui:CardControl.Header>
+                                <StackPanel>
+                                    <TextBlock Text="GitHub Copilot" FontWeight="Medium"/>
+                                    <TextBlock x:Name="GitHubAuthStatusText" Text="Sign in with GitHub to show Copilot usage" FontSize="11.5" Opacity="0.7" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </ui:CardControl.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:Button x:Name="GitHubSignInBtn" Content="Sign in with GitHub" Appearance="Primary" Cursor="Hand" Click="GitHubSignIn_Click"/>
+                                <ui:Button x:Name="GitHubSignOutBtn" Content="Sign out" Cursor="Hand" Margin="8,0,0,0" Visibility="Collapsed" Click="GitHubSignOut_Click"/>
+                            </StackPanel>
+                        </ui:CardControl>
+
                         <TextBlock Text="GitHub Personal Access Token (optional)" FontSize="12" Opacity="0.8" Margin="0,0,0,6"/>
-                        <ui:PasswordBox x:Name="GitHubPatBox" PlaceholderText="Fallback if gh CLI is not signed in" Margin="0,0,0,14"/>
+                        <ui:PasswordBox x:Name="GitHubPatBox" PlaceholderText="Optional manual token (auto-filled when signed in)" Margin="0,0,0,14"/>
 
                         <TextBlock Text="Gemini API Key (optional)" FontSize="12" Opacity="0.8" Margin="0,0,0,6"/>
                         <ui:PasswordBox x:Name="GeminiKeyBox" PlaceholderText="Optional Gemini API key"/>

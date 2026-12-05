@@ -18,6 +18,7 @@ public partial class SettingsWindow : FluentWindow
 
     private readonly AppSettings _settings;
     private UpdateInfo? _availableUpdate;
+    private CancellationTokenSource? _githubAuthCts;
     public event Action<AppSettings>? SettingsSaved;
 
     public SettingsWindow(AppSettings settings, UpdateInfo? pendingUpdate = null)
@@ -25,6 +26,7 @@ public partial class SettingsWindow : FluentWindow
         InitializeComponent();
         ApplicationThemeManager.ApplySystemTheme();
         _settings = settings;
+        Closed += (_, _) => _githubAuthCts?.Cancel();
 
         var ver = Assembly.GetExecutingAssembly().GetName().Version;
         VersionText.Text = ver is not null ? $"Release v{ver.Major}.{ver.Minor}.{ver.Build}" : "Release v1.0.0";
@@ -50,6 +52,22 @@ public partial class SettingsWindow : FluentWindow
 
         GitHubPatBox.Password = settings.GitHubPat ?? string.Empty;
         GeminiKeyBox.Password = settings.GeminiApiKey ?? string.Empty;
+        UpdateGitHubAuthUi();
+    }
+
+    private void UpdateGitHubAuthUi()
+    {
+        bool hasToken = !string.IsNullOrWhiteSpace(_settings.GitHubPat);
+        GitHubSignOutBtn.Visibility = hasToken ? Visibility.Visible : Visibility.Collapsed;
+        GitHubSignInBtn.Content = hasToken ? "Reconnect GitHub" : "Sign in with GitHub";
+        if (hasToken)
+        {
+            GitHubAuthStatusText.Text = "Connected to GitHub for Copilot usage";
+        }
+        else
+        {
+            GitHubAuthStatusText.Text = "Sign in with GitHub to show Copilot usage";
+        }
     }
 
     private void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -85,6 +103,64 @@ public partial class SettingsWindow : FluentWindow
 
         _settings.Save();
         SettingsSaved?.Invoke(_settings);
+    }
+
+    private async void GitHubSignIn_Click(object sender, RoutedEventArgs e)
+    {
+        _githubAuthCts?.Cancel();
+        _githubAuthCts?.Dispose();
+        _githubAuthCts = new CancellationTokenSource();
+        var ct = _githubAuthCts.Token;
+
+        GitHubSignInBtn.IsEnabled = false;
+        GitHubAuthStatusText.Text = "Requesting sign-in code from GitHub...";
+
+        try
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            var device = await GitHubDeviceAuthService.StartDeviceFlowAsync(client, ct);
+
+            try
+            {
+                Clipboard.SetText(device.UserCode);
+                GitHubAuthStatusText.Text = $"Code {device.UserCode} copied! Paste it in your browser and authorize.";
+            }
+            catch
+            {
+                GitHubAuthStatusText.Text = $"Enter code {device.UserCode} in your browser and authorize.";
+            }
+
+            OpenUrl(device.VerificationUri);
+
+            string token = await GitHubDeviceAuthService.PollForTokenAsync(client, device, ct);
+            _settings.GitHubPat = token;
+            GitHubPatBox.Password = token;
+            _settings.Save();
+            SettingsSaved?.Invoke(_settings);
+            UpdateGitHubAuthUi();
+        }
+        catch (OperationCanceledException)
+        {
+            // Settings closed or new sign-in started
+        }
+        catch (Exception ex)
+        {
+            GitHubAuthStatusText.Text = $"Sign-in failed: {ex.Message}";
+        }
+        finally
+        {
+            GitHubSignInBtn.IsEnabled = true;
+        }
+    }
+
+    private void GitHubSignOut_Click(object sender, RoutedEventArgs e)
+    {
+        _githubAuthCts?.Cancel();
+        _settings.GitHubPat = null;
+        GitHubPatBox.Password = string.Empty;
+        _settings.Save();
+        SettingsSaved?.Invoke(_settings);
+        UpdateGitHubAuthUi();
     }
 
     private void Ok_Click(object sender, RoutedEventArgs e)
