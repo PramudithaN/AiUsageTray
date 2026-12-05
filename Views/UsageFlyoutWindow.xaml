@@ -13,6 +13,13 @@
         ResizeMode="NoResize"
         Style="{x:Null}"
         Deactivated="Window_Deactivated">
+    <Window.Template>
+        <ControlTemplate TargetType="Window">
+            <AdornerDecorator>
+                <ContentPresenter/>
+            </AdornerDecorator>
+        </ControlTemplate>
+    </Window.Template>
 
     <Window.Resources>
         <!-- Thin 3.5px rounded pill progress bar (Muelle style) -->
