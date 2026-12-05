@@ -14,12 +14,13 @@ public partial class App : Application
 {
     private Mutex? _singleInstanceMutex;
     private TaskbarIcon? _trayIcon;
-    private TaskbarIcon? _percentTrayIcon;
     private HttpClient? _httpClient;
     private HttpClient? _antigravityHttpClient;
     private PollingCoordinator? _coordinator;
     private FlyoutViewModel? _viewModel;
     private UsageFlyoutWindow? _flyout;
+    private string? _lastTopId;
+    private double? _lastMaxPct;
     private AppSettings _settings = new();
 
     protected override void OnStartup(StartupEventArgs e)
@@ -61,22 +62,11 @@ public partial class App : Application
         _trayIcon = new TaskbarIcon
         {
             ToolTipText = "AI Usage Monitor (loading...)",
-            Icon = TrayIconRenderer.CreateRingIcon(null, null),
+            Icon = RenderTrayIcon(null, null),
             ContextMenu = BuildContextMenu()
         };
         _trayIcon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
         _trayIcon.ForceCreate();
-
-        _percentTrayIcon = new TaskbarIcon
-        {
-            ToolTipText = "AI Usage Monitor (loading...)",
-            Icon = TrayIconRenderer.CreatePercentIcon(null),
-            ContextMenu = BuildContextMenu()
-        };
-        _percentTrayIcon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
-        _percentTrayIcon.ForceCreate();
-
-        ApplyDisplayMode();
 
         _coordinator = new PollingCoordinator(providers, () => _settings);
         _coordinator.UsagesUpdated += OnUsagesUpdated;
@@ -99,8 +89,8 @@ public partial class App : Application
                     .FirstOrDefault()
                 ?? usages.FirstOrDefault(u => u.Status == ProviderStatus.Ok);
 
-            double? maxPct = topProvider?.UsedPercentage;
-            string? topId = topProvider?.Id;
+            _lastMaxPct = topProvider?.UsedPercentage;
+            _lastTopId = topProvider?.Id;
 
             var activeUsages = usages.Where(u => u.Status != ProviderStatus.NotConfigured).ToList();
             string tooltip = activeUsages.Count > 0
@@ -111,26 +101,22 @@ public partial class App : Application
 
             if (_trayIcon is not null)
             {
-                _trayIcon.Icon = TrayIconRenderer.CreateRingIcon(topId, maxPct);
+                _trayIcon.Icon = RenderTrayIcon(_lastTopId, _lastMaxPct);
                 _trayIcon.ToolTipText = clippedTooltip;
-            }
-
-            if (_percentTrayIcon is not null)
-            {
-                _percentTrayIcon.Icon = TrayIconRenderer.CreatePercentIcon(maxPct);
-                _percentTrayIcon.ToolTipText = clippedTooltip;
             }
         });
     }
 
+    private System.Drawing.Icon RenderTrayIcon(string? topId, double? maxPct) =>
+        _settings.ShowTaskbarPill
+            ? TrayIconRenderer.CreateLogoWithPercentIcon(topId, maxPct)
+            : TrayIconRenderer.CreateRingIcon(topId, maxPct);
+
     private void ApplyDisplayMode()
     {
-        if (_trayIcon is not null) _trayIcon.Visibility = Visibility.Visible;
-        if (_percentTrayIcon is not null)
+        if (_trayIcon is not null)
         {
-            _percentTrayIcon.Visibility = _settings.ShowTaskbarPill
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            _trayIcon.Icon = RenderTrayIcon(_lastTopId, _lastMaxPct);
         }
     }
 
@@ -182,7 +168,6 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _coordinator?.Dispose();
-        _percentTrayIcon?.Dispose();
         _trayIcon?.Dispose();
         TrayIconRenderer.DisposeLastHandle();
         _httpClient?.Dispose();

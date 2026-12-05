@@ -11,9 +11,8 @@ public static partial class TrayIconRenderer
     private static partial bool DestroyIcon(nint hIcon);
 
     private static nint _lastIconHandle;
-    private static nint _lastPercentIconHandle;
 
-    public static Icon CreatePercentIcon(double? maxUsagePercent, int size = 64)
+    public static Icon CreateLogoWithPercentIcon(string? providerId, double? maxUsagePercent, int size = 64)
     {
         using var bitmap = new Bitmap(size, size);
         using var g = Graphics.FromImage(bitmap);
@@ -22,11 +21,16 @@ public static partial class TrayIconRenderer
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         g.Clear(Color.Transparent);
 
+        // Top half: dynamic provider logo
+        Color accentColor = GetProviderColor(providerId);
+        DrawProviderLogoAt(g, providerId, accentColor, size / 2f, size * 0.27f, size * 0.21f, size);
+
+        // Bottom half: crisp percentage
         string text = maxUsagePercent.HasValue
             ? $"{Math.Clamp(Math.Round(maxUsagePercent.Value), 0, 100):0}%"
             : "--";
 
-        float fontSize = text.Length >= 4 ? size * 0.34f : size * 0.40f;
+        float fontSize = text.Length >= 4 ? size * 0.30f : size * 0.35f;
         using var font = new Font("Segoe UI", fontSize, FontStyle.Bold, GraphicsUnit.Pixel);
         using var sf = new StringFormat
         {
@@ -34,29 +38,29 @@ public static partial class TrayIconRenderer
             LineAlignment = StringAlignment.Center
         };
 
-        // Subtle dark shadow for legibility on light or dark taskbars
-        using (var shadowBrush = new SolidBrush(Color.FromArgb(160, 0, 0, 0)))
+        var textRect = new RectangleF(0, size * 0.48f, size, size * 0.50f);
+        using (var shadowBrush = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
         {
-            g.DrawString(text, font, shadowBrush, new RectangleF(1, 2, size, size), sf);
+            g.DrawString(text, font, shadowBrush, new RectangleF(textRect.X + 1, textRect.Y + 1.5f, textRect.Width, textRect.Height), sf);
         }
 
         Color textColor = maxUsagePercent switch
         {
-            >= 95 => Color.FromArgb(255, 252, 165, 165),
-            >= 80 => Color.FromArgb(255, 253, 224, 71),
+            >= 90 => Color.FromArgb(255, 252, 165, 165),
+            >= 70 => Color.FromArgb(255, 253, 224, 71),
             _ => Color.White
         };
         using (var textBrush = new SolidBrush(textColor))
         {
-            g.DrawString(text, font, textBrush, new RectangleF(0, 0, size, size), sf);
+            g.DrawString(text, font, textBrush, textRect, sf);
         }
 
         nint hIcon = bitmap.GetHicon();
-        if (_lastPercentIconHandle != 0)
+        if (_lastIconHandle != 0)
         {
-            DestroyIcon(_lastPercentIconHandle);
+            DestroyIcon(_lastIconHandle);
         }
-        _lastPercentIconHandle = hIcon;
+        _lastIconHandle = hIcon;
 
         return Icon.FromHandle(hIcon);
     }
@@ -138,12 +142,11 @@ public static partial class TrayIconRenderer
         _ => Color.FromArgb(255, 96, 165, 250)
     };
 
-    private static void DrawProviderLogo(Graphics g, string? providerId, Color color, int size)
-    {
-        float cx = size / 2f;
-        float cy = size / 2f;
-        float r = size * 0.23f;
+    private static void DrawProviderLogo(Graphics g, string? providerId, Color color, int size) =>
+        DrawProviderLogoAt(g, providerId, color, size / 2f, size / 2f, size * 0.23f, size);
 
+    private static void DrawProviderLogoAt(Graphics g, string? providerId, Color color, float cx, float cy, float r, int size)
+    {
         using var brush = new SolidBrush(color);
 
         switch (providerId)
@@ -205,11 +208,6 @@ public static partial class TrayIconRenderer
         {
             DestroyIcon(_lastIconHandle);
             _lastIconHandle = 0;
-        }
-        if (_lastPercentIconHandle != 0)
-        {
-            DestroyIcon(_lastPercentIconHandle);
-            _lastPercentIconHandle = 0;
         }
     }
 }
