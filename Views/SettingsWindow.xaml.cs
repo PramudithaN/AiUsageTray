@@ -36,7 +36,8 @@ public partial class SettingsWindow : FluentWindow
 
         BarStyleRadio.IsChecked = settings.ShowTaskbarPill;
         RingStyleRadio.IsChecked = !settings.ShowTaskbarPill;
-        ShowRemainingCheck.IsChecked = settings.ShowRemainingPercentage;
+        RemainingPctRadio.IsChecked = settings.ShowRemainingPercentage;
+        UsedPctRadio.IsChecked = !settings.ShowRemainingPercentage;
         RunAtStartupCheck.IsChecked = StartupService.IsEnabled();
         EnableToastsCheck.IsChecked = settings.EnableToastAlerts;
         UseBrowserCookiesCheck.IsChecked = settings.UseBrowserCookies;
@@ -69,7 +70,7 @@ public partial class SettingsWindow : FluentWindow
         StartupService.SetEnabled(startup);
 
         _settings.ShowTaskbarPill = BarStyleRadio.IsChecked == true;
-        _settings.ShowRemainingPercentage = ShowRemainingCheck.IsChecked == true;
+        _settings.ShowRemainingPercentage = RemainingPctRadio.IsChecked == true;
         _settings.UseBrowserCookies = UseBrowserCookiesCheck.IsChecked == true;
         _settings.EnableToastAlerts = EnableToastsCheck.IsChecked == true;
 
