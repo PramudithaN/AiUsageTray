@@ -165,20 +165,58 @@ public partial class SettingsWindow : FluentWindow
     {
         if (_availableUpdate is null) return;
 
+        var targetUpdate = _availableUpdate;
         CheckUpdatesBtn.IsEnabled = false;
         InstallUpdateBtn.IsEnabled = false;
-        UpdateStatusText.Text = $"Downloading and verifying {_availableUpdate.Tag}...";
+        UpdateProgressBar.IsIndeterminate = true;
+        UpdateProgressBar.Value = 0;
+        UpdateProgressBar.Visibility = Visibility.Visible;
+        UpdateStatusText.Text = $"Downloading {targetUpdate.Tag}...";
         UpdateStatusText.Visibility = Visibility.Visible;
+
+        var progress = new Progress<DownloadProgress>(p =>
+        {
+            if (p.Stage == "Fetching checksums")
+            {
+                UpdateProgressBar.IsIndeterminate = true;
+                UpdateStatusText.Text = $"Preparing {targetUpdate.Tag} download...";
+            }
+            else if (p.Stage == "Downloading")
+            {
+                if (p.TotalBytes is > 0)
+                {
+                    UpdateProgressBar.IsIndeterminate = false;
+                    double pct = Math.Clamp(p.BytesReceived * 100.0 / p.TotalBytes.Value, 0, 100);
+                    UpdateProgressBar.Value = pct;
+                    double recvMb = p.BytesReceived / (1024.0 * 1024.0);
+                    double totalMb = p.TotalBytes.Value / (1024.0 * 1024.0);
+                    UpdateStatusText.Text = $"Downloading {targetUpdate.Tag}... {pct:0}% ({recvMb:0.0} / {totalMb:0.0} MB)";
+                }
+                else
+                {
+                    UpdateProgressBar.IsIndeterminate = true;
+                    double recvMb = p.BytesReceived / (1024.0 * 1024.0);
+                    UpdateStatusText.Text = $"Downloading {targetUpdate.Tag}... ({recvMb:0.0} MB)";
+                }
+            }
+            else if (p.Stage == "Verifying")
+            {
+                UpdateProgressBar.IsIndeterminate = false;
+                UpdateProgressBar.Value = 100;
+                UpdateStatusText.Text = $"Verifying SHA-256 checksum for {targetUpdate.Tag}...";
+            }
+        });
 
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-            await UpdateService.DownloadAndInstallAsync(client, _availableUpdate);
+            await UpdateService.DownloadAndInstallAsync(client, targetUpdate, progress);
             UpdateStatusText.Text = "Restarting to apply update...";
             Application.Current.Shutdown();
         }
         catch (Exception ex)
         {
+            UpdateProgressBar.Visibility = Visibility.Collapsed;
             UpdateStatusText.Text = $"Update failed: {ex.Message}";
             CheckUpdatesBtn.IsEnabled = true;
             InstallUpdateBtn.IsEnabled = true;

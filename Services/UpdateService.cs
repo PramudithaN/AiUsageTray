@@ -22,6 +22,11 @@ public sealed record UpdateCheckResult(
     UpdateInfo? AvailableUpdate,
     string? ErrorMessage);
 
+public sealed record DownloadProgress(
+    long BytesReceived,
+    long? TotalBytes,
+    string Stage);
+
 public static class UpdateService
 {
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/PramudithaN/AiUsageTray/releases/latest";
@@ -112,7 +117,11 @@ public static class UpdateService
         }
     }
 
-    public static async Task DownloadAndInstallAsync(HttpClient client, UpdateInfo update, CancellationToken ct = default)
+    public static async Task DownloadAndInstallAsync(
+        HttpClient client,
+        UpdateInfo update,
+        IProgress<DownloadProgress>? progress = null,
+        CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(update.AssetUrl) ||
             string.IsNullOrWhiteSpace(update.AssetName) ||
@@ -138,14 +147,16 @@ public static class UpdateService
         string downloadedExe = Path.Combine(tempDir, update.AssetName);
         string checksumsPath = Path.Combine(tempDir, "SHA256SUMS.txt");
 
-        await DownloadFileAsync(client, update.ChecksumsUrl, checksumsPath, ct);
+        progress?.Report(new DownloadProgress(0, null, "Fetching checksums"));
+        await DownloadFileAsync(client, update.ChecksumsUrl, checksumsPath, null, ct);
         string? expectedHash = ParseExpectedHash(await File.ReadAllLinesAsync(checksumsPath, ct), update.AssetName);
         if (string.IsNullOrWhiteSpace(expectedHash))
         {
             throw new InvalidOperationException($"Checksum entry for {update.AssetName} not found.");
         }
 
-        await DownloadFileAsync(client, update.AssetUrl, downloadedExe, ct);
+        await DownloadFileAsync(client, update.AssetUrl, downloadedExe, progress, ct);
+        progress?.Report(new DownloadProgress(1, 1, "Verifying"));
         string actualHash = await ComputeSha256Async(downloadedExe, ct);
         if (!actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
         {
@@ -191,15 +202,44 @@ public static class UpdateService
         (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
          uri.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase));
 
-    private static async Task DownloadFileAsync(HttpClient client, string url, string destPath, CancellationToken ct)
+    private static async Task DownloadFileAsync(
+        HttpClient client,
+        string url,
+        string destPath,
+        IProgress<DownloadProgress>? progress,
+        CancellationToken ct)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
         req.Headers.UserAgent.ParseAdd("AiUsageTray/1.0");
         using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
         resp.EnsureSuccessStatusCode();
+
+        long? totalBytes = resp.Content.Headers.ContentLength;
         await using var src = await resp.Content.ReadAsStreamAsync(ct);
         await using var dst = File.Create(destPath);
-        await src.CopyToAsync(dst, ct);
+
+        if (progress is null)
+        {
+            await src.CopyToAsync(dst, ct);
+            return;
+        }
+
+        byte[] buffer = new byte[81920];
+        long totalRead = 0;
+        long lastReported = 0;
+        progress.Report(new DownloadProgress(0, totalBytes, "Downloading"));
+
+        int read;
+        while ((read = await src.ReadAsync(buffer, ct)) > 0)
+        {
+            await dst.WriteAsync(buffer.AsMemory(0, read), ct);
+            totalRead += read;
+            if (totalRead - lastReported >= 65536 || (totalBytes.HasValue && totalRead >= totalBytes.Value))
+            {
+                lastReported = totalRead;
+                progress.Report(new DownloadProgress(totalRead, totalBytes, "Downloading"));
+            }
+        }
     }
 
     private static string? ParseExpectedHash(IEnumerable<string> lines, string fileName)

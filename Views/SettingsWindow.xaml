@@ -443,15 +443,35 @@
         </Grid>
 
         <!-- Bottom Action Bar (OK / Apply / Cancel) -->
-        <Border Grid.Row="2"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                BorderThickness="0,1,0,0"
-                Padding="16,10">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Content="OK" Appearance="Primary" Width="84" Margin="0,0,8,0" Cursor="Hand" Click="Ok_Click"/>
-                <ui:Button Content="Apply" Width="84" Margin="0,0,8,0" Cursor="Hand" Click="Apply_Click"/>
-                <ui:Button Content="Cancel" Width="84" Cursor="Hand" Click="Cancel_Click"/>
-            </StackPanel>
-        </Border>
+        <Grid Grid.Row="2">
+            <Border BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="16,10">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ui:Button Content="OK" Appearance="Primary" Width="84" Margin="0,0,8,0" Cursor="Hand" Click="Ok_Click"/>
+                    <ui:Button Content="Apply" Width="84" Margin="0,0,8,0" Cursor="Hand" Click="Apply_Click"/>
+                    <ui:Button Content="Cancel" Width="84" Cursor="Hand" Click="Cancel_Click"/>
+                </StackPanel>
+            </Border>
+
+            <ProgressBar x:Name="UpdateProgressBar"
+                         Height="3"
+                         Minimum="0"
+                         Maximum="100"
+                         VerticalAlignment="Top"
+                         Background="#1A808080"
+                         Foreground="#3898FF"
+                         BorderThickness="0"
+                         Visibility="Collapsed">
+                <ProgressBar.Template>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="TemplateRoot">
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}"/>
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </ProgressBar.Template>
+            </ProgressBar>
+        </Grid>
     </Grid>
 </ui:FluentWindow>
