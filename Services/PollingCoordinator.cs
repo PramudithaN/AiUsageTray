@@ -112,6 +112,32 @@ public sealed class PollingCoordinator : IDisposable
             watcher.EnableRaisingEvents = true;
             _watchers.Add(watcher);
         }
+
+        string agyDaemonDir = Path.Combine(home, ".gemini", "antigravity", "daemon");
+        if (Directory.Exists(agyDaemonDir))
+        {
+            var agyWatcher = new FileSystemWatcher(agyDaemonDir, "*.json")
+            {
+                IncludeSubdirectories = false,
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime
+            };
+            agyWatcher.Created += (_, _) => OnAntigravityDaemonChanged();
+            agyWatcher.Changed += (_, _) => OnAntigravityDaemonChanged();
+            agyWatcher.EnableRaisingEvents = true;
+            _watchers.Add(agyWatcher);
+        }
+    }
+
+    private void OnAntigravityDaemonChanged()
+    {
+        var now = DateTime.UtcNow;
+        if ((now - _lastWatcherTrigger).TotalSeconds < 5) return;
+        _lastWatcherTrigger = now;
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(3500);
+            await RefreshNowAsync();
+        });
     }
 
     private void OnLocalLogChanged()

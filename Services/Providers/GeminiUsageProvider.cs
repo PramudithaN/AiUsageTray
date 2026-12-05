@@ -55,7 +55,7 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
             fallback = new ProviderUsage
             {
                 Id = fallback.Id, DisplayName = fallback.DisplayName, PlanName = fallback.PlanName,
-                UsedPercentage = fallback.UsedPercentage, UsageSummary = $"{fallback.UsageSummary} · live quota unavailable",
+                UsedPercentage = fallback.UsedPercentage, UsageSummary = fallback.UsageSummary,
                 Source = fallback.Source, ResetsAt = fallback.ResetsAt,
                 Status = fallback.Status == ProviderStatus.NotConfigured ? ProviderStatus.Error : fallback.Status,
                 ErrorMessage = failure
@@ -401,7 +401,7 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
                     DisplayName = DisplayName,
                     PlanName = planName,
                     UsedPercentage = null,
-                    UsageSummary = $"{sessions} session(s) today · live quota in-app only",
+                    UsageSummary = $"Waiting for Antigravity · {sessions} session(s) today",
                     Source = "Antigravity",
                     Status = ProviderStatus.Ok
                 };
