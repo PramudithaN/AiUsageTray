@@ -57,16 +57,19 @@ public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
         if (Directory.Exists(projectsDir))
         {
             long todayTokens = CountTodayLocalTokens(projectsDir);
-            return new ProviderUsage
+            if (todayTokens > 0)
             {
-                Id = Id,
-                DisplayName = DisplayName,
-                PlanName = "Claude Code",
-                UsedPercentage = null,
-                UsageSummary = $"{todayTokens:N0} tokens today (local logs)",
-                Source = "Local Logs",
-                Status = ProviderStatus.Ok
-            };
+                return new ProviderUsage
+                {
+                    Id = Id,
+                    DisplayName = DisplayName,
+                    PlanName = "Claude Code",
+                    UsedPercentage = null,
+                    UsageSummary = $"{todayTokens:N0} tokens today (local logs)",
+                    Source = "Local Logs",
+                    Status = ProviderStatus.Ok
+                };
+            }
         }
 
         return new ProviderUsage

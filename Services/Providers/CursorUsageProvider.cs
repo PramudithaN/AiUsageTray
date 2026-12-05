@@ -25,26 +25,11 @@ public sealed class CursorUsageProvider(HttpClient http) : IUsageProvider
 
         if (string.IsNullOrWhiteSpace(sessionToken))
         {
-            string? localToken = TryReadCursorDbValue("cursorAuth/accessToken");
-            if (!string.IsNullOrWhiteSpace(localToken))
-            {
-                return new ProviderUsage
-                {
-                    Id = Id,
-                    DisplayName = DisplayName,
-                    PlanName = "Cursor",
-                    UsedPercentage = null,
-                    UsageSummary = "Signed in locally (sign in at cursor.com for quota)",
-                    Source = "Cursor IDE DB",
-                    Status = ProviderStatus.Ok
-                };
-            }
-
             return new ProviderUsage
             {
                 Id = Id,
                 DisplayName = DisplayName,
-                UsageSummary = "Cursor not signed in locally or in browser",
+                UsageSummary = "No Cursor quota session detected",
                 Status = ProviderStatus.NotConfigured
             };
         }
