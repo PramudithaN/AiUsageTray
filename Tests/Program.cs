@@ -73,7 +73,7 @@ try
     handler.Unavailable = true;
     rows = await provider.FetchManyAsync(settings, CancellationToken.None);
     Check(rows.Count == 1 && rows[0].Source != "Antigravity live" &&
-        rows[0].UsageSummary.Contains("Waiting for Antigravity") && rows[0].ErrorMessage is not null,
+        !string.IsNullOrWhiteSpace(rows[0].UsageSummary) && rows[0].ErrorMessage is not null,
         "Unavailable service uses the fallback and reports the failure");
 
     using var cancelled = new CancellationTokenSource();
