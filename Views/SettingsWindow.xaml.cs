@@ -19,6 +19,8 @@ public partial class SettingsWindow : FluentWindow
     private readonly AppSettings _settings;
     private UpdateInfo? _availableUpdate;
     private CancellationTokenSource? _githubAuthCts;
+    private string? _activeDeviceCode;
+    private string? _activeDeviceUri;
     public event Action<AppSettings>? SettingsSaved;
 
     public SettingsWindow(AppSettings settings, UpdateInfo? pendingUpdate = null)
@@ -120,16 +122,21 @@ public partial class SettingsWindow : FluentWindow
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
             var device = await GitHubDeviceAuthService.StartDeviceFlowAsync(client, ct);
 
+            _activeDeviceCode = device.UserCode;
+            _activeDeviceUri = device.VerificationUri;
+            GitHubDeviceCodeText.Text = device.UserCode;
+            GitHubCodePanel.Visibility = Visibility.Visible;
+
             try
             {
                 Clipboard.SetText(device.UserCode);
-                GitHubAuthStatusText.Text = $"Code {device.UserCode} copied! Paste it in your browser and authorize.";
             }
             catch
             {
-                GitHubAuthStatusText.Text = $"Enter code {device.UserCode} in your browser and authorize.";
+                // Ignore clipboard lock errors
             }
 
+            GitHubAuthStatusText.Text = "Waiting for authorization in your browser...";
             OpenUrl(device.VerificationUri);
 
             string token = await GitHubDeviceAuthService.PollForTokenAsync(client, device, ct);
@@ -137,14 +144,16 @@ public partial class SettingsWindow : FluentWindow
             GitHubPatBox.Password = token;
             _settings.Save();
             SettingsSaved?.Invoke(_settings);
+            GitHubCodePanel.Visibility = Visibility.Collapsed;
             UpdateGitHubAuthUi();
         }
         catch (OperationCanceledException)
         {
-            // Settings closed or new sign-in started
+            GitHubCodePanel.Visibility = Visibility.Collapsed;
         }
         catch (Exception ex)
         {
+            GitHubCodePanel.Visibility = Visibility.Collapsed;
             GitHubAuthStatusText.Text = $"Sign-in failed: {ex.Message}";
         }
         finally
@@ -153,9 +162,28 @@ public partial class SettingsWindow : FluentWindow
         }
     }
 
+    private void CopyGitHubCode_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_activeDeviceCode)) return;
+        try
+        {
+            Clipboard.SetText(_activeDeviceCode);
+        }
+        catch
+        {
+            // Ignore clipboard lock errors
+        }
+    }
+
+    private void OpenGitHubDevice_Click(object sender, RoutedEventArgs e)
+    {
+        OpenUrl(_activeDeviceUri ?? "https://github.com/login/device");
+    }
+
     private void GitHubSignOut_Click(object sender, RoutedEventArgs e)
     {
         _githubAuthCts?.Cancel();
+        GitHubCodePanel.Visibility = Visibility.Collapsed;
         _settings.GitHubPat = null;
         GitHubPatBox.Password = string.Empty;
         _settings.Save();

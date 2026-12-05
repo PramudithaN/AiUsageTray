@@ -397,6 +397,39 @@
                             </StackPanel>
                         </ui:CardControl>
 
+                        <Border x:Name="GitHubCodePanel"
+                                Visibility="Collapsed"
+                                Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,12"
+                                Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Paste this 8-character code on the GitHub page:" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="GitHubDeviceCodeText"
+                                               Text="XXXX-XXXX"
+                                               FontFamily="Consolas"
+                                               FontSize="22"
+                                               FontWeight="Bold"
+                                               Margin="0,4,0,4"/>
+                                    <TextBlock Text="Copied to clipboard — press Ctrl+V on GitHub (not your 2FA authenticator)."
+                                               FontSize="11.5"
+                                               Opacity="0.75"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <ui:Button Content="Copy code" Cursor="Hand" Margin="0,0,0,6" Click="CopyGitHubCode_Click"/>
+                                    <ui:Button Content="Open GitHub" Cursor="Hand" Click="OpenGitHubDevice_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
                         <TextBlock Text="GitHub Personal Access Token (optional)" FontSize="12" Opacity="0.8" Margin="0,0,0,6"/>
                         <ui:PasswordBox x:Name="GitHubPatBox" PlaceholderText="Optional manual token (auto-filled when signed in)" Margin="0,0,0,14"/>
 
