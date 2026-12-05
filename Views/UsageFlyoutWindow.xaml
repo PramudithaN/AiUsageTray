@@ -11,6 +11,7 @@
         ShowInTaskbar="False"
         Topmost="True"
         ResizeMode="NoResize"
+        Style="{x:Null}"
         Deactivated="Window_Deactivated">
 
     <Window.Resources>
@@ -177,12 +178,45 @@
                                             <Style TargetType="Path">
                                                 <Setter Property="Fill">
                                                     <Setter.Value>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                            <GradientStop Color="#EA4335" Offset="0.0"/>
-                                                            <GradientStop Color="#FBBC04" Offset="0.33"/>
-                                                            <GradientStop Color="#4285F4" Offset="0.66"/>
-                                                            <GradientStop Color="#34A853" Offset="1.0"/>
-                                                        </LinearGradientBrush>
+                                                        <DrawingBrush>
+                                                            <DrawingBrush.Drawing>
+                                                                <DrawingGroup>
+                                                                    <GeometryDrawing>
+                                                                        <GeometryDrawing.Brush>
+                                                                            <RadialGradientBrush Center="0.72,0.5" GradientOrigin="0.72,0.5" RadiusX="0.75" RadiusY="0.75">
+                                                                                <GradientStop Color="#4285F4" Offset="0.25"/>
+                                                                                <GradientStop Color="#34A853" Offset="0.85"/>
+                                                                            </RadialGradientBrush>
+                                                                        </GeometryDrawing.Brush>
+                                                                        <GeometryDrawing.Geometry>
+                                                                            <RectangleGeometry Rect="0,0,24,24"/>
+                                                                        </GeometryDrawing.Geometry>
+                                                                    </GeometryDrawing>
+                                                                    <GeometryDrawing>
+                                                                        <GeometryDrawing.Brush>
+                                                                            <RadialGradientBrush Center="0.15,0.5" GradientOrigin="0.15,0.5" RadiusX="0.55" RadiusY="0.55">
+                                                                                <GradientStop Color="#FBBC04" Offset="0.0"/>
+                                                                                <GradientStop Color="#00FBBC04" Offset="1.0"/>
+                                                                            </RadialGradientBrush>
+                                                                        </GeometryDrawing.Brush>
+                                                                        <GeometryDrawing.Geometry>
+                                                                            <RectangleGeometry Rect="0,0,24,24"/>
+                                                                        </GeometryDrawing.Geometry>
+                                                                    </GeometryDrawing>
+                                                                    <GeometryDrawing>
+                                                                        <GeometryDrawing.Brush>
+                                                                            <RadialGradientBrush Center="0.5,0.08" GradientOrigin="0.5,0.08" RadiusX="0.55" RadiusY="0.55">
+                                                                                <GradientStop Color="#EA4335" Offset="0.0"/>
+                                                                                <GradientStop Color="#00EA4335" Offset="1.0"/>
+                                                                            </RadialGradientBrush>
+                                                                        </GeometryDrawing.Brush>
+                                                                        <GeometryDrawing.Geometry>
+                                                                            <RectangleGeometry Rect="0,0,24,24"/>
+                                                                        </GeometryDrawing.Geometry>
+                                                                    </GeometryDrawing>
+                                                                </DrawingGroup>
+                                                            </DrawingBrush.Drawing>
+                                                        </DrawingBrush>
                                                     </Setter.Value>
                                                 </Setter>
                                                 <Setter Property="Data" Value="M12 1C12 7.075 16.925 12 23 12C16.925 12 12 16.925 12 23C12 16.925 7.075 12 1 12C7.075 12 12 7.075 12 1Z"/>
@@ -210,12 +244,45 @@
                                                     <DataTrigger Binding="{Binding Id}" Value="gemini">
                                                         <Setter Property="Fill">
                                                             <Setter.Value>
-                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                                    <GradientStop Color="#EA4335" Offset="0.0"/>
-                                                                    <GradientStop Color="#FBBC04" Offset="0.33"/>
-                                                                    <GradientStop Color="#4285F4" Offset="0.66"/>
-                                                                    <GradientStop Color="#34A853" Offset="1.0"/>
-                                                                </LinearGradientBrush>
+                                                                <DrawingBrush>
+                                                                    <DrawingBrush.Drawing>
+                                                                        <DrawingGroup>
+                                                                            <GeometryDrawing>
+                                                                                <GeometryDrawing.Brush>
+                                                                                    <RadialGradientBrush Center="0.72,0.5" GradientOrigin="0.72,0.5" RadiusX="0.75" RadiusY="0.75">
+                                                                                        <GradientStop Color="#4285F4" Offset="0.25"/>
+                                                                                        <GradientStop Color="#34A853" Offset="0.85"/>
+                                                                                    </RadialGradientBrush>
+                                                                                </GeometryDrawing.Brush>
+                                                                                <GeometryDrawing.Geometry>
+                                                                                    <RectangleGeometry Rect="0,0,24,24"/>
+                                                                                </GeometryDrawing.Geometry>
+                                                                            </GeometryDrawing>
+                                                                            <GeometryDrawing>
+                                                                                <GeometryDrawing.Brush>
+                                                                                    <RadialGradientBrush Center="0.15,0.5" GradientOrigin="0.15,0.5" RadiusX="0.55" RadiusY="0.55">
+                                                                                        <GradientStop Color="#FBBC04" Offset="0.0"/>
+                                                                                        <GradientStop Color="#00FBBC04" Offset="1.0"/>
+                                                                                    </RadialGradientBrush>
+                                                                                </GeometryDrawing.Brush>
+                                                                                <GeometryDrawing.Geometry>
+                                                                                    <RectangleGeometry Rect="0,0,24,24"/>
+                                                                                </GeometryDrawing.Geometry>
+                                                                            </GeometryDrawing>
+                                                                            <GeometryDrawing>
+                                                                                <GeometryDrawing.Brush>
+                                                                                    <RadialGradientBrush Center="0.5,0.08" GradientOrigin="0.5,0.08" RadiusX="0.55" RadiusY="0.55">
+                                                                                        <GradientStop Color="#EA4335" Offset="0.0"/>
+                                                                                        <GradientStop Color="#00EA4335" Offset="1.0"/>
+                                                                                    </RadialGradientBrush>
+                                                                                </GeometryDrawing.Brush>
+                                                                                <GeometryDrawing.Geometry>
+                                                                                    <RectangleGeometry Rect="0,0,24,24"/>
+                                                                                </GeometryDrawing.Geometry>
+                                                                            </GeometryDrawing>
+                                                                        </DrawingGroup>
+                                                                    </DrawingBrush.Drawing>
+                                                                </DrawingBrush>
                                                             </Setter.Value>
                                                         </Setter>
                                                         <Setter Property="Data" Value="M12 1C12 7.075 16.925 12 23 12C16.925 12 12 16.925 12 23C12 16.925 7.075 12 1 12C7.075 12 12 7.075 12 1Z"/>

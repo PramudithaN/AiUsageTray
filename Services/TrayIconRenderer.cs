@@ -31,11 +31,11 @@ public static partial class TrayIconRenderer
         int barX = scale;
         int barW = size - scale * 2;
 
-        // Upper area: crisp centered provider logo with breathing room above bar
+        // Upper area: crisp centered provider logo (larger, with 1-2px breathing room above bar)
         g.SmoothingMode = SmoothingMode.AntiAlias;
         Color accentColor = GetProviderColor(providerId);
-        float logoCenterY = (barY - scale * 2) / 2f;
-        float logoRadius = Math.Min(size * 0.23f, (barY - scale * 2) * 0.36f);
+        float logoCenterY = (barY - scale) / 2f;
+        float logoRadius = Math.Min(size * 0.27f, (barY - scale) * 0.41f);
         DrawProviderLogoAt(g, providerId, accentColor, size / 2f, logoCenterY, logoRadius, size);
 
         // Bottom: sharp pixel-aligned progress bar
@@ -229,7 +229,7 @@ public static partial class TrayIconRenderer
             }
             default:
             {
-                // Official Google 4-color Gemini curved 4-point star
+                // Official Google 4-color Gemini star (Red top, Yellow left, Green bottom, Blue right/center)
                 float s = r * 1.15f;
                 float c = s * 0.552f;
                 using var path = new GraphicsPath();
@@ -239,24 +239,43 @@ public static partial class TrayIconRenderer
                 path.AddBezier(cx - s, cy, cx - s + c, cy, cx, cy - s + c, cx, cy - s);
                 path.CloseFigure();
 
-                // 4-color Google Gemini gradient (Red -> Yellow -> Blue -> Green)
-                using var lgb = new LinearGradientBrush(
-                    new PointF(cx - s, cy - s),
-                    new PointF(cx + s, cy + s),
-                    Color.FromArgb(255, 234, 67, 53),
-                    Color.FromArgb(255, 52, 168, 83));
-                lgb.InterpolationColors = new ColorBlend
+                // Base blue-to-green fill
+                using (var baseBrush = new LinearGradientBrush(
+                    new PointF(cx + s, cy),
+                    new PointF(cx, cy + s),
+                    Color.FromArgb(255, 66, 133, 244),
+                    Color.FromArgb(255, 52, 168, 83)))
                 {
-                    Colors =
-                    [
-                        Color.FromArgb(255, 234, 67, 53),  // Red
-                        Color.FromArgb(255, 251, 188, 4),  // Yellow
-                        Color.FromArgb(255, 66, 133, 244), // Blue
-                        Color.FromArgb(255, 52, 168, 83)   // Green
-                    ],
-                    Positions = [0f, 0.35f, 0.68f, 1f]
-                };
-                g.FillPath(lgb, path);
+                    g.FillPath(baseBrush, path);
+                }
+
+                // Soft yellow glow on left tip
+                using (var yellowPath = new GraphicsPath())
+                {
+                    yellowPath.AddEllipse(cx - s * 1.3f, cy - s * 0.65f, s * 1.4f, s * 1.3f);
+                    using var yellowBrush = new PathGradientBrush(yellowPath)
+                    {
+                        CenterPoint = new PointF(cx - s * 0.8f, cy),
+                        CenterColor = Color.FromArgb(255, 251, 188, 4),
+                        SurroundColors = [Color.FromArgb(0, 251, 188, 4)]
+                    };
+                    g.SetClip(path);
+                    g.FillPath(yellowBrush, yellowPath);
+                }
+
+                // Soft red glow on top tip
+                using (var redPath = new GraphicsPath())
+                {
+                    redPath.AddEllipse(cx - s * 0.65f, cy - s * 1.3f, s * 1.3f, s * 1.4f);
+                    using var redBrush = new PathGradientBrush(redPath)
+                    {
+                        CenterPoint = new PointF(cx, cy - s * 0.8f),
+                        CenterColor = Color.FromArgb(255, 234, 67, 53),
+                        SurroundColors = [Color.FromArgb(0, 234, 67, 53)]
+                    };
+                    g.FillPath(redBrush, redPath);
+                    g.ResetClip();
+                }
                 break;
             }
         }
