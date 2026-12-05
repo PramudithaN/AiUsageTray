@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using AiUsageTray.Models;
 using AiUsageTray.Services;
 
@@ -54,5 +55,13 @@ public partial class SettingsWindow : Window
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
         Close();
+    }
+
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
+        {
+            DragMove();
+        }
     }
 }

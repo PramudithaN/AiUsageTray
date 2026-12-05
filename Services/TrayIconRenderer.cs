@@ -13,7 +13,7 @@ public static partial class TrayIconRenderer
 
     private static nint _lastIconHandle;
 
-    public static Icon CreateRingIcon(double? maxUsagePercent, int size = 32)
+    public static Icon CreateRingIcon(double? maxUsagePercent, int size = 64)
     {
         using var bitmap = new Bitmap(size, size);
         using var g = Graphics.FromImage(bitmap);
@@ -22,25 +22,33 @@ public static partial class TrayIconRenderer
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         g.Clear(Color.Transparent);
 
-        float stroke = Math.Max(3f, size / 7.5f);
-        float margin = stroke / 2f + 1.5f;
+        // Dark circular backdrop so the ring & text pop on both dark and light taskbars
+        float pad = 2f;
+        using (var bgBrush = new SolidBrush(Color.FromArgb(235, 18, 22, 30)))
+        {
+            g.FillEllipse(bgBrush, pad, pad, size - pad * 2f, size - pad * 2f);
+        }
+
+        float stroke = Math.Max(4.5f, size / 8.5f);
+        float margin = stroke / 2f + 4f;
         var rect = new RectangleF(margin, margin, size - margin * 2f, size - margin * 2f);
 
-        // Background track
-        using (var trackPen = new Pen(Color.FromArgb(95, 160, 160, 160), stroke))
+        // Visible track ring
+        using (var trackPen = new Pen(Color.FromArgb(140, 100, 116, 139), stroke))
         {
             g.DrawEllipse(trackPen, rect);
         }
 
-        Color ringColor;
         if (maxUsagePercent is null)
         {
-            ringColor = Color.FromArgb(200, 148, 163, 184); // Muted slate when unconfigured
+            // Bright sky-blue ring when connected without a numeric %
+            using var idlePen = new Pen(Color.FromArgb(255, 56, 189, 248), stroke);
+            g.DrawEllipse(idlePen, rect);
         }
         else
         {
             double pct = Math.Clamp(maxUsagePercent.Value, 0, 100);
-            ringColor = pct switch
+            Color ringColor = pct switch
             {
                 >= 90 => Color.FromArgb(255, 239, 68, 68),   // Red
                 >= 70 => Color.FromArgb(255, 245, 158, 11),  // Amber
@@ -48,6 +56,7 @@ public static partial class TrayIconRenderer
             };
 
             float sweep = (float)(360.0 * (pct / 100.0));
+            if (sweep < 6f && pct > 0) sweep = 6f; // Minimum visible arc
             if (sweep > 0.5f)
             {
                 using var progressPen = new Pen(ringColor, stroke)
@@ -59,12 +68,12 @@ public static partial class TrayIconRenderer
             }
         }
 
-        // Center text (percentage or "--")
+        // Crisp centered label
         string label = maxUsagePercent.HasValue
             ? (maxUsagePercent.Value >= 100 ? "99" : $"{Math.Round(maxUsagePercent.Value):0}")
-            : "--";
+            : "AI";
 
-        float fontSize = label.Length >= 2 ? size * 0.28f : size * 0.34f;
+        float fontSize = label.Length >= 2 ? size * 0.31f : size * 0.36f;
         using var font = new Font("Segoe UI", fontSize, FontStyle.Bold, GraphicsUnit.Pixel);
         using var textBrush = new SolidBrush(Color.White);
         using var sf = new StringFormat
