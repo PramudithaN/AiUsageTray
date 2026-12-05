@@ -67,7 +67,10 @@ public partial class App : Application
         _trayIcon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
         _trayIcon.ForceCreate();
 
-        _pill = new TaskbarPillWindow();
+        _pill = new TaskbarPillWindow
+        {
+            ContextMenu = BuildContextMenu()
+        };
         _pill.PillClicked += ToggleFlyout;
         _pill.PillMoved += (left, top) =>
         {
@@ -75,11 +78,7 @@ public partial class App : Application
             _settings.PillTop = top;
             _settings.Save();
         };
-        if (_settings.ShowTaskbarPill)
-        {
-            _pill.Show();
-            _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
-        }
+        ApplyDisplayMode();
 
         _coordinator = new PollingCoordinator(providers, () => _settings);
         _coordinator.UsagesUpdated += OnUsagesUpdated;
@@ -118,6 +117,24 @@ public partial class App : Application
                 _trayIcon.ToolTipText = tooltip.Length > 127 ? tooltip[..124] + "..." : tooltip;
             }
         });
+    }
+
+    private void ApplyDisplayMode()
+    {
+        if (_settings.ShowTaskbarPill)
+        {
+            if (_trayIcon is not null) _trayIcon.Visibility = Visibility.Collapsed;
+            if (_pill is not null)
+            {
+                _pill.Show();
+                _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
+            }
+        }
+        else
+        {
+            _pill?.Hide();
+            if (_trayIcon is not null) _trayIcon.Visibility = Visibility.Visible;
+        }
     }
 
     private void ToggleFlyout()
@@ -159,18 +176,7 @@ public partial class App : Application
         win.SettingsSaved += updated =>
         {
             _settings = updated;
-            if (_pill is not null)
-            {
-                if (_settings.ShowTaskbarPill)
-                {
-                    _pill.Show();
-                    _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
-                }
-                else
-                {
-                    _pill.Hide();
-                }
-            }
+            ApplyDisplayMode();
             _ = _coordinator?.RefreshNowAsync();
         };
         win.ShowDialog();
