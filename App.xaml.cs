@@ -42,10 +42,7 @@ public partial class App : Application
         _antigravityHttpClient = new HttpClient(new HttpClientHandler
         {
             AllowAutoRedirect = false,
-            UseProxy = false,
-            ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
-                request.RequestUri?.IsLoopback == true ||
-                errors == System.Net.Security.SslPolicyErrors.None
+            UseProxy = false
         }) { Timeout = TimeSpan.FromSeconds(8) };
 
         var providers = new IUsageProvider[]

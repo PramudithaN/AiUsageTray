@@ -169,7 +169,7 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
                     token.Any(c => c < 0x20 || c > 0x7e))
                     continue;
 
-                foreach (var (scheme, portField) in new[] { ("https", "httpsPort"), ("http", "httpPort") })
+                foreach (var (scheme, portField) in new[] { ("http", "httpPort"), ("https", "httpsPort") })
                 {
                     if (!root.TryGetProperty(portField, out var portValue) ||
                         portValue.ValueKind != JsonValueKind.Number ||

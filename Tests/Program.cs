@@ -9,9 +9,7 @@ if (args.Contains("--live"))
     using var local = new HttpClient(new HttpClientHandler
     {
         AllowAutoRedirect = false,
-        UseProxy = false,
-        ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
-            request.RequestUri?.IsLoopback == true || errors == System.Net.Security.SslPolicyErrors.None
+        UseProxy = false
     }) { Timeout = TimeSpan.FromSeconds(8) };
     var actual = await new GeminiUsageProvider(api, local).FetchManyAsync(new AppSettings(), CancellationToken.None);
     foreach (var row in actual)
