@@ -16,27 +16,21 @@ public static partial class TrayIconRenderer
     private const int SmCxSmIcon = 49;
     private static nint _lastIconHandle;
 
-    // 5x9 pixel-aligned font bitmaps for crisp 16x16+ tray rendering
-    private static readonly Dictionary<char, string[]> Digits5x9 = new()
+    // Crisp 3x6 digits + 4x6 '%' glyph for native 16x16+ bottom-half rendering
+    private static readonly Dictionary<char, string[]> Glyphs6px = new()
     {
-        ['0'] = ["01110", "10001", "10011", "10101", "11001", "10001", "10001", "10001", "01110"],
-        ['1'] = ["00100", "01100", "10100", "00100", "00100", "00100", "00100", "00100", "11111"],
-        ['2'] = ["01110", "10001", "00001", "00010", "00100", "01000", "10000", "10001", "11111"],
-        ['3'] = ["01110", "10001", "00001", "00001", "01110", "00001", "00001", "10001", "01110"],
-        ['4'] = ["00010", "00110", "01010", "10010", "10010", "11111", "00010", "00010", "00010"],
-        ['5'] = ["11111", "10000", "10000", "11110", "00001", "00001", "00001", "10001", "01110"],
-        ['6'] = ["01110", "10001", "10000", "10000", "11110", "10001", "10001", "10001", "01110"],
-        ['7'] = ["11111", "00001", "00010", "00010", "00100", "00100", "01000", "01000", "01000"],
-        ['8'] = ["01110", "10001", "10001", "10001", "01110", "10001", "10001", "10001", "01110"],
-        ['9'] = ["01110", "10001", "10001", "10001", "01111", "00001", "00001", "10001", "01110"],
-        ['-'] = ["00000", "00000", "00000", "00000", "11111", "00000", "00000", "00000", "00000"]
-    };
-
-    // Compact 3x7 glyphs for 3-digit "100"
-    private static readonly Dictionary<char, string[]> Digits3x7 = new()
-    {
-        ['0'] = ["111", "101", "101", "101", "101", "101", "111"],
-        ['1'] = ["010", "110", "010", "010", "010", "010", "111"]
+        ['0'] = ["111", "101", "101", "101", "101", "111"],
+        ['1'] = ["010", "110", "010", "010", "010", "111"],
+        ['2'] = ["111", "001", "111", "100", "100", "111"],
+        ['3'] = ["111", "001", "111", "001", "001", "111"],
+        ['4'] = ["101", "101", "111", "001", "001", "001"],
+        ['5'] = ["111", "100", "111", "001", "001", "111"],
+        ['6'] = ["111", "100", "111", "101", "101", "111"],
+        ['7'] = ["111", "001", "001", "010", "010", "010"],
+        ['8'] = ["111", "101", "111", "101", "101", "111"],
+        ['9'] = ["111", "101", "111", "001", "001", "111"],
+        ['-'] = ["000", "000", "111", "000", "000", "000"],
+        ['%'] = ["1001", "0001", "0010", "0100", "1000", "1001"]
     };
 
     public static Icon CreateLogoWithPercentIcon(string? providerId, double? maxUsagePercent)
@@ -46,23 +40,31 @@ public static partial class TrayIconRenderer
 
         using var bitmap = new Bitmap(size, size);
         using var g = Graphics.FromImage(bitmap);
-        g.SmoothingMode = SmoothingMode.None;
         g.Clear(Color.Transparent);
 
+        // Top half: crisp provider logo
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        Color accentColor = GetProviderColor(providerId);
+        DrawProviderLogoAt(g, providerId, accentColor, size / 2f, size * 0.25f, size * 0.22f, size);
+
+        // Bottom half: pixel-aligned digits + '%'
+        g.SmoothingMode = SmoothingMode.None;
         string text = maxUsagePercent.HasValue
-            ? $"{Math.Clamp(Math.Round(maxUsagePercent.Value), 0, 100):0}"
+            ? $"{Math.Clamp(Math.Round(maxUsagePercent.Value), 0, 100):0}%"
             : "--";
 
-        // Draw crisp pixel-aligned white digits in the upper area
-        bool useCompact = text.Length >= 3;
-        int charW = (useCompact ? 3 : 5) * scale;
-        int charH = (useCompact ? 7 : 9) * scale;
-        int gap = (useCompact ? 1 : 2) * scale;
-        int totalW = text.Length * charW + (text.Length - 1) * gap;
-        int startX = (size - totalW) / 2;
-        int barH = Math.Max(2, 2 * scale);
-        int barY = size - barH - scale;
-        int startY = Math.Max(1, (barY - charH) / 2);
+        int gap = scale;
+        int charH = 6 * scale;
+        int totalW = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            var gl = Glyphs6px.TryGetValue(text[i], out var found) ? found : Glyphs6px['-'];
+            totalW += gl[0].Length * scale;
+            if (i < text.Length - 1) totalW += gap;
+        }
+
+        int startX = Math.Max(0, (size - totalW) / 2);
+        int startY = size - charH - scale;
 
         Color textColor = maxUsagePercent switch
         {
@@ -73,56 +75,23 @@ public static partial class TrayIconRenderer
 
         using (var digitBrush = new SolidBrush(textColor))
         {
+            int curX = startX;
             for (int i = 0; i < text.Length; i++)
             {
-                char ch = text[i];
-                var glyph = useCompact
-                    ? (Digits3x7.TryGetValue(ch, out var g3) ? g3 : Digits3x7['0'])
-                    : (Digits5x9.TryGetValue(ch, out var g5) ? g5 : Digits5x9['-']);
-
-                int gx = startX + i * (charW + gap);
+                var glyph = Glyphs6px.TryGetValue(text[i], out var found) ? found : Glyphs6px['-'];
+                int w = glyph[0].Length;
                 for (int row = 0; row < glyph.Length; row++)
                 {
-                    for (int col = 0; col < glyph[row].Length; col++)
+                    for (int col = 0; col < w; col++)
                     {
                         if (glyph[row][col] == '1')
                         {
-                            g.FillRectangle(digitBrush, gx + col * scale, startY + row * scale, scale, scale);
+                            g.FillRectangle(digitBrush, curX + col * scale, startY + row * scale, scale, scale);
                         }
                     }
                 }
+                curX += w * scale + gap;
             }
-        }
-
-        // Bottom provider-colored progress bar
-        int barX = scale;
-        int barW = size - scale * 2;
-        using (var trackBrush = new SolidBrush(Color.FromArgb(190, 51, 65, 85)))
-        {
-            g.FillRectangle(trackBrush, barX, barY, barW, barH);
-        }
-
-        Color accentColor = GetProviderColor(providerId);
-        if (maxUsagePercent.HasValue)
-        {
-            double pct = Math.Clamp(maxUsagePercent.Value, 0, 100);
-            Color barColor = pct switch
-            {
-                >= 90 => Color.FromArgb(255, 239, 68, 68),
-                >= 70 => Color.FromArgb(255, 245, 158, 11),
-                _ => accentColor
-            };
-            int fillW = Math.Max(pct > 0 ? scale : 0, (int)Math.Round(barW * (pct / 100.0)));
-            if (fillW > 0)
-            {
-                using var fillBrush = new SolidBrush(barColor);
-                g.FillRectangle(fillBrush, barX, barY, fillW, barH);
-            }
-        }
-        else
-        {
-            using var idleBrush = new SolidBrush(accentColor);
-            g.FillRectangle(idleBrush, barX, barY, barW, barH);
         }
 
         nint hIcon = bitmap.GetHicon();
