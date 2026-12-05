@@ -34,6 +34,12 @@ public sealed class ProviderUsage
     public DateTimeOffset UpdatedAt { get; init; } = DateTimeOffset.Now;
     public ProviderStatus Status { get; init; } = ProviderStatus.NotConfigured;
     public string? ErrorMessage { get; init; }
+    public bool ShowRemaining { get; set; }
+
+    public double? DisplayPercentage =>
+        UsedPercentage.HasValue
+            ? (ShowRemaining ? Math.Clamp(100.0 - UsedPercentage.Value, 0, 100) : Math.Clamp(UsedPercentage.Value, 0, 100))
+            : null;
 
     public string ResetDisplay
     {
@@ -49,8 +55,8 @@ public sealed class ProviderUsage
     }
 
     public string PercentageDisplay =>
-        UsedPercentage.HasValue ? $"{Math.Clamp(UsedPercentage.Value, 0, 100):0}%" : "--";
+        DisplayPercentage.HasValue ? $"{DisplayPercentage.Value:0}%" : "--";
 
     public double BarValue =>
-        UsedPercentage.HasValue ? Math.Clamp(UsedPercentage.Value, 0, 100) : 0;
+        DisplayPercentage ?? 0;
 }

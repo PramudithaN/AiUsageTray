@@ -19,6 +19,7 @@ public partial class App : Application
     private PollingCoordinator? _coordinator;
     private FlyoutViewModel? _viewModel;
     private UsageFlyoutWindow? _flyout;
+    private IReadOnlyList<ProviderUsage> _lastUsages = [];
     private string? _lastTopId;
     private double? _lastMaxPct;
     private AppSettings _settings = new();
@@ -77,7 +78,8 @@ public partial class App : Application
     {
         Dispatcher.Invoke(() =>
         {
-            _viewModel?.UpdateProviders(usages);
+            _lastUsages = usages;
+            _viewModel?.UpdateProviders(usages, _settings.ShowRemainingPercentage);
 
             var topProvider = usages
                 .Where(u => u.UsedPercentage.HasValue && u.UsedPercentage.Value < 100)
@@ -107,13 +109,20 @@ public partial class App : Application
         });
     }
 
-    private System.Drawing.Icon RenderTrayIcon(string? topId, double? maxPct) =>
-        _settings.ShowTaskbarPill
-            ? TrayIconRenderer.CreateLogoWithBarIcon(topId, maxPct)
-            : TrayIconRenderer.CreateRingIcon(topId, maxPct);
+    private System.Drawing.Icon RenderTrayIcon(string? topId, double? maxPct)
+    {
+        double? displayPct = maxPct.HasValue && _settings.ShowRemainingPercentage
+            ? Math.Clamp(100.0 - maxPct.Value, 0, 100)
+            : maxPct;
+
+        return _settings.ShowTaskbarPill
+            ? TrayIconRenderer.CreateLogoWithBarIcon(topId, displayPct, maxPct)
+            : TrayIconRenderer.CreateRingIcon(topId, displayPct, maxPct);
+    }
 
     private void ApplyDisplayMode()
     {
+        _viewModel?.UpdateProviders(_lastUsages, _settings.ShowRemainingPercentage);
         if (_trayIcon is not null)
         {
             _trayIcon.Icon = RenderTrayIcon(_lastTopId, _lastMaxPct);

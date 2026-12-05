@@ -31,11 +31,12 @@ public sealed class FlyoutViewModel : INotifyPropertyChanged
         set { _isRefreshing = value; OnPropertyChanged(); }
     }
 
-    public void UpdateProviders(IReadOnlyList<ProviderUsage> usages)
+    public void UpdateProviders(IReadOnlyList<ProviderUsage> usages, bool showRemaining = false)
     {
         Providers.Clear();
         foreach (var usage in usages.Where(u => u.Status != ProviderStatus.NotConfigured))
         {
+            usage.ShowRemaining = showRemaining;
             Providers.Add(usage);
         }
         HasNoProviders = Providers.Count == 0;

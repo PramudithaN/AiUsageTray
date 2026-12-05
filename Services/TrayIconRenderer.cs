@@ -16,8 +16,9 @@ public static partial class TrayIconRenderer
     private const int SmCxSmIcon = 49;
     private static nint _lastIconHandle;
 
-    public static Icon CreateLogoWithBarIcon(string? providerId, double? maxUsagePercent)
+    public static Icon CreateLogoWithBarIcon(string? providerId, double? displayPercent, double? usedPercentForColor = null)
     {
+        usedPercentForColor ??= displayPercent;
         int size = Math.Clamp(GetSystemMetrics(SmCxSmIcon), 16, 64);
         int scale = Math.Max(1, size / 16);
 
@@ -44,10 +45,11 @@ public static partial class TrayIconRenderer
             g.FillRectangle(trackBrush, barX, barY, barW, barH);
         }
 
-        if (maxUsagePercent.HasValue)
+        if (displayPercent.HasValue)
         {
-            double pct = Math.Clamp(maxUsagePercent.Value, 0, 100);
-            Color barColor = pct switch
+            double pct = Math.Clamp(displayPercent.Value, 0, 100);
+            double severity = usedPercentForColor ?? pct;
+            Color barColor = severity switch
             {
                 >= 90 => Color.FromArgb(255, 239, 68, 68),
                 >= 70 => Color.FromArgb(255, 245, 158, 11),
@@ -76,7 +78,7 @@ public static partial class TrayIconRenderer
         return Icon.FromHandle(hIcon);
     }
 
-    public static Icon CreateRingIcon(string? providerId, double? maxUsagePercent, int size = 64)
+    public static Icon CreateRingIcon(string? providerId, double? displayPercent, double? usedPercentForColor = null, int size = 64)
     {
         using var bitmap = new Bitmap(size, size);
         using var g = Graphics.FromImage(bitmap);
@@ -102,15 +104,16 @@ public static partial class TrayIconRenderer
         }
 
         Color accentColor = GetProviderColor(providerId);
-        if (maxUsagePercent is null)
+        if (displayPercent is null)
         {
             using var idlePen = new Pen(accentColor, stroke);
             g.DrawEllipse(idlePen, rect);
         }
         else
         {
-            double pct = Math.Clamp(maxUsagePercent.Value, 0, 100);
-            Color ringColor = pct switch
+            double pct = Math.Clamp(displayPercent.Value, 0, 100);
+            double severity = usedPercentForColor ?? pct;
+            Color ringColor = severity switch
             {
                 >= 90 => Color.FromArgb(255, 239, 68, 68),
                 >= 70 => Color.FromArgb(255, 245, 158, 11),
@@ -165,20 +168,28 @@ public static partial class TrayIconRenderer
             case "claude":
             case "antigravity-claude":
             {
-                // 8-point starburst
-                var pts = new PointF[16];
-                for (int i = 0; i < 16; i++)
+                // Official Claude 12-spoke organic starburst
+                using var pen = new Pen(color, Math.Max(1.3f, r * 0.24f))
                 {
-                    double angle = i * Math.PI / 8.0 - Math.PI / 2.0;
-                    float rad = (i % 2 == 0) ? r * 1.15f : r * 0.42f;
-                    pts[i] = new PointF(cx + (float)Math.Cos(angle) * rad, cy + (float)Math.Sin(angle) * rad);
+                    StartCap = LineCap.Round,
+                    EndCap = LineCap.Round
+                };
+                for (int i = 0; i < 12; i++)
+                {
+                    double angle = i * (Math.PI * 2.0 / 12.0) - 0.15;
+                    float len = (i % 2 == 0) ? r * 1.1f : r * 0.85f;
+                    g.DrawLine(pen,
+                        cx + (float)Math.Cos(angle) * (r * 0.18f),
+                        cy + (float)Math.Sin(angle) * (r * 0.18f),
+                        cx + (float)Math.Cos(angle) * len,
+                        cy + (float)Math.Sin(angle) * len);
                 }
-                g.FillPolygon(brush, pts);
+                g.FillEllipse(brush, cx - r * 0.35f, cy - r * 0.35f, r * 0.7f, r * 0.7f);
                 break;
             }
             case "cursor":
             {
-                // Hexagon cube
+                // Isometric 3D cube
                 var pts = new PointF[6];
                 for (int i = 0; i < 6; i++)
                 {
@@ -186,28 +197,48 @@ public static partial class TrayIconRenderer
                     pts[i] = new PointF(cx + (float)Math.Cos(angle) * r, cy + (float)Math.Sin(angle) * r);
                 }
                 g.FillPolygon(brush, pts);
+                using var innerPen = new Pen(Color.FromArgb(220, 16, 20, 28), Math.Max(1f, r * 0.16f));
+                g.DrawLine(innerPen, cx, cy, pts[0].X, pts[0].Y);
+                g.DrawLine(innerPen, cx, cy, pts[2].X, pts[2].Y);
+                g.DrawLine(innerPen, cx, cy, pts[4].X, pts[4].Y);
                 break;
             }
             case "copilot":
+            {
+                // Copilot visor helmet
+                var rect = new RectangleF(cx - r * 0.95f, cy - r * 0.7f, r * 1.9f, r * 1.35f);
+                g.FillEllipse(brush, rect);
+                using var eyeBrush = new SolidBrush(Color.FromArgb(240, 16, 20, 28));
+                float ew = Math.Max(1.5f, r * 0.28f);
+                g.FillEllipse(eyeBrush, cx - r * 0.45f, cy - ew * 0.5f, ew, ew * 1.2f);
+                g.FillEllipse(eyeBrush, cx + r * 0.45f - ew, cy - ew * 0.5f, ew, ew * 1.2f);
+                break;
+            }
             case "codex":
             {
-                // Bold ring / emblem
-                using var pen = new Pen(color, size * 0.08f);
-                g.DrawEllipse(pen, cx - r * 0.78f, cy - r * 0.78f, r * 1.56f, r * 1.56f);
-                g.FillEllipse(brush, cx - r * 0.28f, cy - r * 0.28f, r * 0.56f, r * 0.56f);
+                // OpenAI 6-petal knot
+                using var pen = new Pen(color, Math.Max(1.2f, r * 0.22f));
+                for (int i = 0; i < 6; i++)
+                {
+                    double a = i * Math.PI / 3.0;
+                    float px = cx + (float)Math.Cos(a) * (r * 0.42f);
+                    float py = cy + (float)Math.Sin(a) * (r * 0.42f);
+                    g.DrawEllipse(pen, px - r * 0.48f, py - r * 0.48f, r * 0.96f, r * 0.96f);
+                }
                 break;
             }
             default:
             {
-                // Gemini / Antigravity 4-point sparkle
-                var pts = new PointF[8];
-                for (int i = 0; i < 8; i++)
-                {
-                    double angle = i * Math.PI / 4.0 - Math.PI / 2.0;
-                    float rad = (i % 2 == 0) ? r * 1.2f : r * 0.36f;
-                    pts[i] = new PointF(cx + (float)Math.Cos(angle) * rad, cy + (float)Math.Sin(angle) * rad);
-                }
-                g.FillPolygon(brush, pts);
+                // Official Google Gemini curved 4-point star
+                float s = r * 1.15f;
+                float c = s * 0.552f;
+                using var path = new GraphicsPath();
+                path.AddBezier(cx, cy - s, cx, cy - s + c, cx + s - c, cy, cx + s, cy);
+                path.AddBezier(cx + s, cy, cx + s - c, cy, cx, cy + s - c, cx, cy + s);
+                path.AddBezier(cx, cy + s, cx, cy + s - c, cx - s + c, cy, cx - s, cy);
+                path.AddBezier(cx - s, cy, cx - s + c, cy, cx, cy - s + c, cx, cy - s);
+                path.CloseFigure();
+                g.FillPath(brush, path);
                 break;
             }
         }
