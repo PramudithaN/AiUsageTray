@@ -18,23 +18,28 @@ public sealed class CursorUsageProvider(HttpClient http) : IUsageProvider
             return new ProviderUsage { Id = Id, DisplayName = DisplayName, UsageSummary = "Disabled" };
         }
 
-        string? sessionToken = null;
-        string source = "Cursor IDE DB";
-
-        // 1. Try Cursor's local SQLite state.vscdb
-        string? accessToken = TryReadCursorDbValue("cursorAuth/accessToken");
-        if (!string.IsNullOrWhiteSpace(accessToken))
-        {
-            sessionToken = accessToken;
-        }
-        else if (settings.UseBrowserCookies)
-        {
-            sessionToken = BrowserCookieReader.GetCookieValue("cursor.com", "WorkosCursorSessionToken");
-            source = "Browser Cookie";
-        }
+        string? sessionToken = settings.UseBrowserCookies
+            ? BrowserCookieReader.GetCookieValue("cursor.com", "WorkosCursorSessionToken")
+            : null;
+        string source = "Browser Cookie";
 
         if (string.IsNullOrWhiteSpace(sessionToken))
         {
+            string? localToken = TryReadCursorDbValue("cursorAuth/accessToken");
+            if (!string.IsNullOrWhiteSpace(localToken))
+            {
+                return new ProviderUsage
+                {
+                    Id = Id,
+                    DisplayName = DisplayName,
+                    PlanName = "Cursor",
+                    UsedPercentage = null,
+                    UsageSummary = "Signed in locally (sign in at cursor.com for quota)",
+                    Source = "Cursor IDE DB",
+                    Status = ProviderStatus.Ok
+                };
+            }
+
             return new ProviderUsage
             {
                 Id = Id,

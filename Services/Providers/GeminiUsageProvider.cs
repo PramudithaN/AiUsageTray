@@ -160,6 +160,24 @@ public sealed partial class GeminiUsageProvider(HttpClient http) : IUsageProvide
 
             if (models.Count == 0) return null;
 
+            // If all reset timestamps in the cached snapshot are older than 24h, the local cache is stale
+            bool isStale = models.All(m => m.ResetAt.HasValue && m.ResetAt.Value < DateTimeOffset.UtcNow.AddDays(-1));
+            if (isStale)
+            {
+                string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                int sessions = CountTodaySessions(Path.Combine(home, ".gemini"));
+                return new ProviderUsage
+                {
+                    Id = Id,
+                    DisplayName = DisplayName,
+                    PlanName = planName,
+                    UsedPercentage = null,
+                    UsageSummary = $"{sessions} session(s) today · live quota in-app only",
+                    Source = "Antigravity",
+                    Status = ProviderStatus.Ok
+                };
+            }
+
             double maxClaude = models.Where(m => m.Name.StartsWith("Claude", StringComparison.OrdinalIgnoreCase))
                 .Select(m => (double?)m.UsedPct).Max() ?? 0;
             double maxGemini = models.Where(m => m.Name.StartsWith("Gemini", StringComparison.OrdinalIgnoreCase))
