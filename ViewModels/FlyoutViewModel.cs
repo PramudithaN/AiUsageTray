@@ -33,7 +33,7 @@ public sealed class FlyoutViewModel : INotifyPropertyChanged
 
     public void UpdateProviders(IReadOnlyList<ProviderUsage> usages, bool showRemaining = false)
     {
-        var active = usages.Where(u => u.Status != ProviderStatus.NotConfigured || !string.IsNullOrWhiteSpace(u.SetupHint)).ToList();
+        var active = usages.Where(u => u.Status != ProviderStatus.NotConfigured).ToList();
         foreach (var usage in active)
         {
             usage.ShowRemaining = showRemaining;
