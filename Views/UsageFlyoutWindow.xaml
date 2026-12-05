@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="AI Usage"
-        Width="360"
+        Width="356"
         SizeToContent="Height"
         MaxHeight="560"
         WindowStyle="None"
@@ -14,13 +14,13 @@
         Deactivated="Window_Deactivated">
 
     <Window.Resources>
-        <!-- Sleek 4px pill progress bar template (replaces square WPF default) -->
+        <!-- Thin 3.5px rounded pill progress bar (Muelle style) -->
         <Style x:Key="PillProgressBar" TargetType="ProgressBar">
-            <Setter Property="Height" Value="4"/>
+            <Setter Property="Height" Value="3.5"/>
             <Setter Property="Minimum" Value="0"/>
             <Setter Property="Maximum" Value="100"/>
             <Setter Property="Background" Value="#26FFFFFF"/>
-            <Setter Property="Foreground" Value="#60A5FA"/>
+            <Setter Property="Foreground" Value="#6CB6FF"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
@@ -41,16 +41,16 @@
                     <Setter Property="Foreground" Value="#D97757"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Id}" Value="copilot">
-                    <Setter Property="Foreground" Value="#38BDF8"/>
+                    <Setter Property="Foreground" Value="#6CB6FF"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Id}" Value="cursor">
                     <Setter Property="Foreground" Value="#A78BFA"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Id}" Value="codex">
-                    <Setter Property="Foreground" Value="#34D399"/>
+                    <Setter Property="Foreground" Value="#6CB6FF"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Id}" Value="gemini">
-                    <Setter Property="Foreground" Value="#60A5FA"/>
+                    <Setter Property="Foreground" Value="#6CB6FF"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Warning">
                     <Setter Property="Foreground" Value="#F59E0B"/>
@@ -64,12 +64,12 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Minimal icon button -->
+        <!-- Minimal ghost icon button -->
         <Style x:Key="GhostIconButton" TargetType="Button">
-            <Setter Property="Width" Value="26"/>
-            <Setter Property="Height" Value="26"/>
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#8CFFFFFF"/>
+            <Setter Property="Foreground" Value="#66FFFFFF"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -77,7 +77,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd"
                                 Background="{TemplateBinding Background}"
-                                CornerRadius="6">
+                                CornerRadius="5">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -94,162 +94,165 @@
 
     <Border Margin="10"
             CornerRadius="14"
-            Background="#F20B0C0F"
-            BorderBrush="#24FFFFFF"
+            Background="#FA0B0C0F"
+            BorderBrush="#1FFFFFFF"
             BorderThickness="1">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.55" Color="Black"/>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.6" Color="Black"/>
         </Border.Effect>
 
         <StackPanel>
-            <!-- Header -->
-            <Grid Margin="14,12,12,10">
+            <!-- Header: "AI usage" left, "Updated ..." + subtle actions right -->
+            <Grid Margin="16,13,14,10">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="AI usage"
-                               Foreground="#FFFFFFFF"
-                               FontSize="13"
-                               FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding LastUpdatedText}"
-                               Foreground="#66FFFFFF"
-                               FontSize="11"
-                               Margin="8,1,0,0"
-                               VerticalAlignment="Center"/>
-                </StackPanel>
+                <TextBlock Grid.Column="0"
+                           Text="AI usage"
+                           Foreground="#FFFFFFFF"
+                           FontSize="13.5"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
 
-                <Button Grid.Column="1"
+                <TextBlock Grid.Column="1"
+                           Text="{Binding LastUpdatedText}"
+                           Foreground="#8CFFFFFF"
+                           FontSize="11.5"
+                           Margin="0,0,6,0"
+                           VerticalAlignment="Center"/>
+
+                <Button Grid.Column="2"
                         Style="{StaticResource GhostIconButton}"
                         ToolTip="Refresh now"
                         Click="Refresh_Click"
-                        Margin="0,0,2,0">
-                    <Path Width="13" Height="13" Stretch="Uniform"
+                        Margin="0,0,1,0">
+                    <Path Width="12" Height="12" Stretch="Uniform"
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.6"
+                          StrokeThickness="1.7"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                           Data="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v3.75h-3.75"/>
                 </Button>
 
-                <Button Grid.Column="2"
+                <Button Grid.Column="3"
                         Style="{StaticResource GhostIconButton}"
                         ToolTip="Settings"
                         Click="Settings_Click">
-                    <Path Width="13" Height="13" Stretch="Uniform"
+                    <Path Width="12" Height="12" Stretch="Uniform"
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.5"
+                          StrokeThickness="1.6"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                           Data="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-2.1a1.5 1.5 0 0 0 .3 1.65l.05.05a1.8 1.8 0 1 1-2.55 2.55l-.05-.05a1.5 1.5 0 0 0-1.65-.3 1.5 1.5 0 0 0-.9 1.37V18a1.8 1.8 0 1 1-3.6 0v-.08a1.5 1.5 0 0 0-.98-1.37 1.5 1.5 0 0 0-1.65.3l-.05.05a1.8 1.8 0 1 1-2.55-2.55l.05-.05a1.5 1.5 0 0 0 .3-1.65 1.5 1.5 0 0 0-1.37-.9H6a1.8 1.8 0 1 1 0-3.6h.08a1.5 1.5 0 0 0 1.37-.98 1.5 1.5 0 0 0-.3-1.65l-.05-.05a1.8 1.8 0 1 1 2.55-2.55l.05.05a1.5 1.5 0 0 0 1.65.3h.07a1.5 1.5 0 0 0 .9-1.37V6a1.8 1.8 0 1 1 3.6 0v.08a1.5 1.5 0 0 0 .9 1.37 1.5 1.5 0 0 0 1.65-.3l.05-.05a1.8 1.8 0 1 1 2.55 2.55l-.05.05a1.5 1.5 0 0 0-.3 1.65v.07a1.5 1.5 0 0 0 1.37.9H18a1.8 1.8 0 1 1 0 3.6h-.08a1.5 1.5 0 0 0-1.37.9Z"/>
                 </Button>
             </Grid>
 
             <!-- Hairline divider below header -->
-            <Border Height="1" Background="#14FFFFFF"/>
+            <Border Height="1" Background="#14FFFFFF" Margin="16,0,16,0"/>
 
-            <!-- Provider Rows (hairline-separated, no nested cards) -->
+            <!-- Provider Rows: Icon in Col 0, Name/Bar/Summary indented in Col 1 -->
             <ItemsControl ItemsSource="{Binding Providers}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <StackPanel>
-                            <StackPanel Margin="14,11,14,11">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
+                            <Grid Margin="16,12,16,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                                    <!-- Provider vector icon -->
-                                    <Viewbox Grid.Column="0"
-                                             Width="16" Height="16"
-                                             Margin="0,0,8,0"
-                                             VerticalAlignment="Center">
-                                        <Path Width="24" Height="24" Stretch="Uniform">
-                                            <Path.Style>
-                                                <Style TargetType="Path">
-                                                    <Setter Property="Fill" Value="#60A5FA"/>
-                                                    <Setter Property="Data" Value="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Id}" Value="claude">
-                                                            <Setter Property="Fill" Value="#D97757"/>
-                                                            <Setter Property="Data" Value="M12 2L13.7 8.4L19.5 4.9L15.6 10.3L22 12L15.6 13.7L19.5 19.1L13.7 15.6L12 22L10.3 15.6L4.5 19.1L8.4 13.7L2 12L8.4 10.3L4.5 4.9L10.3 8.4Z"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Id}" Value="copilot">
-                                                            <Setter Property="Fill" Value="#38BDF8"/>
-                                                            <Setter Property="Data" Value="M12 3C7.5 3 4 6.2 4 10.5V14.5C4 16.4 5.6 18 7.5 18H9.2L10.4 20.4C10.7 21 11.3 21.3 12 21.3C12.7 21.3 13.3 21 13.6 20.4L14.8 18H16.5C18.4 18 20 16.4 20 14.5V10.5C20 6.2 16.5 3 12 3ZM9.5 13.5C8.7 13.5 8 12.8 8 12C8 11.2 8.7 10.5 9.5 10.5C10.3 10.5 11 11.2 11 12C11 12.8 10.3 13.5 9.5 13.5ZM14.5 13.5C13.7 13.5 13 12.8 13 12C13 11.2 13.7 10.5 14.5 10.5C15.3 10.5 16 11.2 16 12C16 12.8 15.3 13.5 14.5 13.5Z"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Id}" Value="cursor">
-                                                            <Setter Property="Fill" Value="#A78BFA"/>
-                                                            <Setter Property="Data" Value="M12 2L20.66 7V17L12 22L3.34 17V7L12 2ZM12 4.3L5.34 8.15V15.85L12 19.7L18.66 15.85V8.15L12 4.3ZM12 7L17 10L12 13L7 10L12 7Z"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Id}" Value="codex">
-                                                            <Setter Property="Fill" Value="#34D399"/>
-                                                            <Setter Property="Data" Value="M12 2.5A9.5 9.5 0 1 0 21.5 12A9.5 9.5 0 0 0 12 2.5ZM9.2 8.5L12.7 12L9.2 15.5L7.8 14.1L9.9 12L7.8 9.9ZM12.5 15.5V13.5H16.5V15.5Z"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Id}" Value="gemini">
-                                                            <Setter Property="Fill" Value="#60A5FA"/>
-                                                            <Setter Property="Data" Value="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Path.Style>
-                                        </Path>
-                                    </Viewbox>
+                                <!-- Left Icon -->
+                                <Viewbox Grid.Column="0"
+                                         Width="17" Height="17"
+                                         Margin="0,1,11,0"
+                                         VerticalAlignment="Top">
+                                    <Path Width="24" Height="24" Stretch="Uniform">
+                                        <Path.Style>
+                                            <Style TargetType="Path">
+                                                <Setter Property="Fill" Value="#6CB6FF"/>
+                                                <Setter Property="Data" Value="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Id}" Value="claude">
+                                                        <Setter Property="Fill" Value="#D97757"/>
+                                                        <Setter Property="Data" Value="M12 1.5L13.4 8.2L17.9 2.9L14.9 9.1L21.6 6.7L15.8 10.9L22.5 12L15.8 13.1L21.6 17.3L14.9 14.9L17.9 21.1L13.4 15.8L12 22.5L10.6 15.8L6.1 21.1L9.1 14.9L2.4 17.3L8.2 13.1L1.5 12L8.2 10.9L2.4 6.7L9.1 9.1L6.1 2.9L10.6 8.2Z"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Id}" Value="copilot">
+                                                        <Setter Property="Fill" Value="#FFFFFF"/>
+                                                        <Setter Property="Data" Value="M12 3C7.5 3 4 6.2 4 10.5V14.5C4 16.4 5.6 18 7.5 18H9.2L10.4 20.4C10.7 21 11.3 21.3 12 21.3C12.7 21.3 13.3 21 13.6 20.4L14.8 18H16.5C18.4 18 20 16.4 20 14.5V10.5C20 6.2 16.5 3 12 3ZM9.5 13.5C8.7 13.5 8 12.8 8 12C8 11.2 8.7 10.5 9.5 10.5C10.3 10.5 11 11.2 11 12C11 12.8 10.3 13.5 9.5 13.5ZM14.5 13.5C13.7 13.5 13 12.8 13 12C13 11.2 13.7 10.5 14.5 10.5C15.3 10.5 16 11.2 16 12C16 12.8 15.3 13.5 14.5 13.5Z"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Id}" Value="cursor">
+                                                        <Setter Property="Fill" Value="#FFFFFF"/>
+                                                        <Setter Property="Data" Value="M12 2L20.66 7V17L12 22L3.34 17V7L12 2ZM12 4.3L5.34 8.15V15.85L12 19.7L18.66 15.85V8.15L12 4.3ZM12 7L17 10L12 13L7 10L12 7Z"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Id}" Value="codex">
+                                                        <Setter Property="Fill" Value="#FFFFFF"/>
+                                                        <Setter Property="Data" Value="M22.28 9.82a5.98 5.98 0 0 0-.51-4.91 6.05 6.05 0 0 0-6.51-2.9A6.06 6.06 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9 5.98 5.98 0 0 0 4.5 2.01 6.06 6.06 0 0 0 5.77-4.21 5.98 5.98 0 0 0 4-2.9 6.05 6.05 0 0 0-.73-7.07ZM13.26 22.43a4.48 4.48 0 0 1-2.88-1.04l.14-.08 4.78-2.76a.79.79 0 0 0 .39-.68v-6.74l2.02 1.17a.07.07 0 0 1 .04.05v5.58a4.5 4.5 0 0 1-4.49 4.5ZM3.6 18.3a4.47 4.47 0 0 1-.54-3.01l.14.09 4.78 2.76a.77.77 0 0 0 .78 0l5.84-3.37v2.33a.08.08 0 0 1-.03.06L9.74 19.95a4.5 4.5 0 0 1-6.14-1.65ZM2.34 7.9a4.48 4.48 0 0 1 2.37-1.97V11.6a.77.77 0 0 0 .39.68l5.81 3.35-2.02 1.17a.08.08 0 0 1-.07 0L4.01 14a4.5 4.5 0 0 1-1.67-6.1Zm16.59 3.86-5.83-3.37 2.02-1.16a.08.08 0 0 1 .07 0l4.83 2.79a4.5 4.5 0 0 1-.68 8.11V12.44a.79.79 0 0 0-.41-.68Zm2.01-3.02-.14-.09-4.77-2.78a.78.78 0 0 0-.79 0L9.41 9.23V6.9a.07.07 0 0 1 .03-.06l4.83-2.79a4.5 4.5 0 0 1 6.68 4.66ZM8.31 12.86l-2.02-1.16a.08.08 0 0 1-.04-.06V6.07a4.5 4.5 0 0 1 7.38-3.45l-.14.08-4.78 2.76a.79.79 0 0 0-.39.68l-.01 6.72Zm1.1-2.37 2.6-1.5 2.6 1.5v3l-2.6 1.5-2.6-1.5v-3Z"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Id}" Value="gemini">
+                                                        <Setter Property="Fill" Value="#6CB6FF"/>
+                                                        <Setter Property="Data" Value="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
+                                </Viewbox>
 
-                                    <StackPanel Orientation="Horizontal" Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding DisplayName}"
+                                <!-- Right Content: Title + Metric / Thin Bar / Summary + Reset -->
+                                <StackPanel Grid.Column="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding DisplayName}"
+                                                   Foreground="#FFFFFFFF"
+                                                   FontSize="13"
+                                                   FontWeight="SemiBold"/>
+
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding PercentageDisplay}"
                                                    Foreground="#FFFFFFFF"
                                                    FontSize="12.5"
-                                                   FontWeight="Medium"/>
-                                        <TextBlock Text="{Binding PlanName}"
-                                                   Foreground="#66FFFFFF"
-                                                   FontSize="11"
-                                                   Margin="6,1,0,0"
+                                                   FontWeight="SemiBold"
                                                    VerticalAlignment="Center"/>
-                                    </StackPanel>
+                                    </Grid>
 
-                                    <TextBlock Grid.Column="2"
-                                               Text="{Binding PercentageDisplay}"
-                                               Foreground="#FFFFFFFF"
-                                               FontFamily="Cascadia Mono, Consolas"
-                                               FontSize="12.5"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center"/>
-                                </Grid>
+                                    <ProgressBar Style="{StaticResource PillProgressBar}"
+                                                 Value="{Binding BarValue, Mode=OneWay}"
+                                                 Margin="0,7,0,6"/>
 
-                                <ProgressBar Style="{StaticResource PillProgressBar}"
-                                             Value="{Binding BarValue, Mode=OneWay}"
-                                             Margin="0,8,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding UsageSummary}"
+                                                   Foreground="#8CFFFFFF"
+                                                   FontSize="11"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding ResetDisplay}"
+                                                   Foreground="#8CFFFFFF"
+                                                   FontSize="11"
+                                                   Margin="8,0,0,0"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
 
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0"
-                                               Text="{Binding UsageSummary}"
-                                               Foreground="#8CFFFFFF"
-                                               FontSize="11"
-                                               TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Grid.Column="1"
-                                               Text="{Binding ResetDisplay}"
-                                               Foreground="#66FFFFFF"
-                                               FontSize="11"
-                                               Margin="8,0,0,0"/>
-                                </Grid>
-                            </StackPanel>
-
-                            <Border Height="1" Background="#10FFFFFF"/>
+                            <Border Height="1" Background="#10FFFFFF" Margin="16,0,16,0"/>
                         </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
             <!-- Empty state when no AI providers are detected -->
-            <StackPanel Margin="14,14,14,16">
+            <StackPanel Margin="16,14,16,16">
                 <StackPanel.Style>
                     <Style TargetType="StackPanel">
                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -262,8 +265,8 @@
                 </StackPanel.Style>
                 <TextBlock Text="No AI tools detected"
                            Foreground="#FFFFFFFF"
-                           FontSize="12.5"
-                           FontWeight="Medium"/>
+                           FontSize="13"
+                           FontWeight="SemiBold"/>
                 <TextBlock Text="Sign in to a supported tool or open Settings (⚙) to add an API key."
                            Foreground="#8CFFFFFF"
                            FontSize="11"
