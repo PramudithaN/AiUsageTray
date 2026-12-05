@@ -20,19 +20,29 @@ public partial class TaskbarPillWindow : Window
     public void PositionOnTaskbar(double? savedLeft, double? savedTop)
     {
         UpdateLayout();
-        if (savedLeft.HasValue && savedTop.HasValue)
+        double width = ActualWidth > 0 ? ActualWidth : 68;
+        double height = ActualHeight > 0 ? ActualHeight : 28;
+        double screenW = SystemParameters.PrimaryScreenWidth;
+        double screenH = SystemParameters.PrimaryScreenHeight;
+
+        if (savedLeft.HasValue && savedTop.HasValue &&
+            savedLeft.Value >= 0 && savedLeft.Value + width <= screenW &&
+            savedTop.Value >= 0 && savedTop.Value + height <= screenH)
         {
             Left = savedLeft.Value;
             Top = savedTop.Value;
-            return;
+        }
+        else
+        {
+            var workArea = SystemParameters.WorkArea;
+            double taskbarHeight = Math.Max(36, screenH - workArea.Bottom);
+
+            Left = Math.Max(0, workArea.Right - width - 190);
+            Top = workArea.Bottom + (taskbarHeight - height) / 2.0;
         }
 
-        var workArea = SystemParameters.WorkArea;
-        double screenHeight = SystemParameters.PrimaryScreenHeight;
-        double taskbarHeight = Math.Max(36, screenHeight - workArea.Bottom);
-
-        Left = workArea.Right - ActualWidth - 230;
-        Top = workArea.Bottom + (taskbarHeight - ActualHeight) / 2.0;
+        Topmost = false;
+        Topmost = true;
     }
 
     public void UpdateDisplay(string? providerId, string? providerName, double? usedPercent)
@@ -47,7 +57,7 @@ public partial class TaskbarPillWindow : Window
 
         var (data, colorHex) = providerId switch
         {
-            "claude" => ("M12 1.5L13.4 8.2L17.9 2.9L14.9 9.1L21.6 6.7L15.8 10.9L22.5 12L15.8 13.1L21.6 17.3L14.9 14.9L17.9 21.1L13.4 15.8L12 22.5L10.6 15.8L6.1 21.1L9.1 14.9L2.4 17.3L8.2 13.1L1.5 12L8.2 10.9L2.4 6.7L9.1 9.1L6.1 2.9L10.6 8.2Z", "#D97757"),
+            "claude" or "antigravity-claude" => ("M12 1.5L13.4 8.2L17.9 2.9L14.9 9.1L21.6 6.7L15.8 10.9L22.5 12L15.8 13.1L21.6 17.3L14.9 14.9L17.9 21.1L13.4 15.8L12 22.5L10.6 15.8L6.1 21.1L9.1 14.9L2.4 17.3L8.2 13.1L1.5 12L8.2 10.9L2.4 6.7L9.1 9.1L6.1 2.9L10.6 8.2Z", "#D97757"),
             "cursor" => ("M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z", "#A78BFA"),
             "copilot" => ("M12 3C7 3 3 6.5 3 11C3 14.5 5.5 17.5 9 18.5V21L12 19L15 21V18.5C18.5 17.5 21 14.5 21 11C21 6.5 17 3 12 3Z", "#38BDF8"),
             "codex" => ("M12 2A10 10 0 1 0 22 12A10 10 0 0 0 12 2ZM12 6A6 6 0 1 1 6 12A6 6 0 0 1 12 6Z", "#22C55E"),

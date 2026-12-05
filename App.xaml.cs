@@ -15,6 +15,7 @@ public partial class App : Application
     private Mutex? _singleInstanceMutex;
     private TaskbarIcon? _trayIcon;
     private HttpClient? _httpClient;
+    private HttpClient? _antigravityHttpClient;
     private PollingCoordinator? _coordinator;
     private FlyoutViewModel? _viewModel;
     private UsageFlyoutWindow? _flyout;
@@ -34,6 +35,14 @@ public partial class App : Application
 
         _settings = AppSettings.Load();
         _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        _antigravityHttpClient = new HttpClient(new HttpClientHandler
+        {
+            AllowAutoRedirect = false,
+            UseProxy = false,
+            ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
+                request.RequestUri?.IsLoopback == true ||
+                errors == System.Net.Security.SslPolicyErrors.None
+        }) { Timeout = TimeSpan.FromMilliseconds(700) };
 
         var providers = new IUsageProvider[]
         {
@@ -41,7 +50,7 @@ public partial class App : Application
             new CopilotUsageProvider(_httpClient),
             new CursorUsageProvider(_httpClient),
             new CodexUsageProvider(_httpClient),
-            new GeminiUsageProvider(_httpClient)
+            new GeminiUsageProvider(_httpClient, _antigravityHttpClient)
         };
 
         _viewModel = new FlyoutViewModel();
@@ -68,8 +77,8 @@ public partial class App : Application
         };
         if (_settings.ShowTaskbarPill)
         {
-            _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
             _pill.Show();
+            _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
         }
 
         _coordinator = new PollingCoordinator(providers, () => _settings);
@@ -84,9 +93,13 @@ public partial class App : Application
             _viewModel?.UpdateProviders(usages);
 
             var topProvider = usages
-                .Where(u => u.UsedPercentage.HasValue)
+                .Where(u => u.UsedPercentage.HasValue && u.UsedPercentage.Value < 100)
                 .OrderByDescending(u => u.UsedPercentage!.Value)
                 .FirstOrDefault()
+                ?? usages
+                    .Where(u => u.UsedPercentage.HasValue)
+                    .OrderByDescending(u => u.UsedPercentage!.Value)
+                    .FirstOrDefault()
                 ?? usages.FirstOrDefault(u => u.Status == ProviderStatus.Ok);
 
             double? maxPct = topProvider?.UsedPercentage;
@@ -150,8 +163,8 @@ public partial class App : Application
             {
                 if (_settings.ShowTaskbarPill)
                 {
-                    _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
                     _pill.Show();
+                    _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
                 }
                 else
                 {
@@ -170,6 +183,7 @@ public partial class App : Application
         _trayIcon?.Dispose();
         TrayIconRenderer.DisposeLastHandle();
         _httpClient?.Dispose();
+        _antigravityHttpClient?.Dispose();
         _singleInstanceMutex?.Dispose();
         base.OnExit(e);
     }

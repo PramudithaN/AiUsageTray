@@ -1,14 +1,32 @@
 using System.IO;
 using System.Net.Http;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using AiUsageTray.Models;
 using Microsoft.Data.Sqlite;
 
 namespace AiUsageTray.Services.Providers;
 
-public sealed partial class GeminiUsageProvider(HttpClient http) : IUsageProvider
+public sealed partial class GeminiUsageProvider : IUsageProvider
 {
+    private readonly HttpClient http;
+    private readonly HttpClient antigravityHttp;
+    private readonly string daemonDirectory;
+
+    public GeminiUsageProvider(HttpClient http, HttpClient antigravityHttp)
+        : this(http, antigravityHttp, Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gemini", "antigravity", "daemon"))
+    {
+    }
+
+    internal GeminiUsageProvider(HttpClient http, HttpClient antigravityHttp, string daemonDirectory)
+    {
+        this.http = http;
+        this.antigravityHttp = antigravityHttp;
+        this.daemonDirectory = daemonDirectory;
+    }
+
     public string Id => "gemini";
     public string DisplayName => "Antigravity / Gemini";
 
@@ -19,13 +37,36 @@ public sealed partial class GeminiUsageProvider(HttpClient http) : IUsageProvide
     private static partial Regex ModelNameRegex();
 
     public async Task<ProviderUsage> FetchAsync(AppSettings settings, CancellationToken ct)
+        => (await FetchManyAsync(settings, ct))[0];
+
+    public async Task<IReadOnlyList<ProviderUsage>> FetchManyAsync(AppSettings settings, CancellationToken ct)
     {
         if (!settings.EnableGemini)
         {
-            return new ProviderUsage { Id = Id, DisplayName = DisplayName, UsageSummary = "Disabled" };
+            return [new ProviderUsage { Id = Id, DisplayName = DisplayName, UsageSummary = "Disabled" }];
         }
 
-        // 1. Read Antigravity's local state.vscdb (contains Gemini, Claude 4.6, and GPT-OSS quotas)
+        var (liveUsages, failure) = await FetchAntigravityAsync(ct);
+        if (liveUsages.Count > 0) return liveUsages;
+
+        var fallback = await FetchFallbackAsync(settings, ct);
+        if (failure is not null)
+        {
+            fallback = new ProviderUsage
+            {
+                Id = fallback.Id, DisplayName = fallback.DisplayName, PlanName = fallback.PlanName,
+                UsedPercentage = fallback.UsedPercentage, UsageSummary = $"{fallback.UsageSummary} · live quota unavailable",
+                Source = fallback.Source, ResetsAt = fallback.ResetsAt,
+                Status = fallback.Status == ProviderStatus.NotConfigured ? ProviderStatus.Error : fallback.Status,
+                ErrorMessage = failure
+            };
+        }
+        return [fallback];
+    }
+
+    private async Task<ProviderUsage> FetchFallbackAsync(AppSettings settings, CancellationToken ct)
+    {
+        // Read the cached state before falling back to local session counts.
         var agyUsage = TryReadAntigravityStateDb();
         if (agyUsage is not null) return agyUsage;
 
@@ -67,7 +108,7 @@ public sealed partial class GeminiUsageProvider(HttpClient http) : IUsageProvide
                     Status = resp.IsSuccessStatusCode ? ProviderStatus.Ok : ProviderStatus.Error
                 };
             }
-            catch (Exception ex)
+            catch (HttpRequestException ex)
             {
                 return new ProviderUsage
                 {
@@ -87,6 +128,190 @@ public sealed partial class GeminiUsageProvider(HttpClient http) : IUsageProvide
             UsageSummary = "No Antigravity state or Gemini API key found",
             Status = ProviderStatus.NotConfigured
         };
+    }
+
+    private sealed record Quota(string Pool, string Label, double Used, DateTimeOffset? Reset);
+
+    private async Task<(IReadOnlyList<ProviderUsage> Usages, string? Failure)> FetchAntigravityAsync(CancellationToken ct)
+    {
+        if (!Directory.Exists(daemonDirectory)) return ([], null);
+
+        string[] files;
+        try
+        {
+            files = new DirectoryInfo(daemonDirectory).EnumerateFiles("hub_*.json")
+                .OrderByDescending(f => f.LastWriteTimeUtc).Take(8).Select(f => f.FullName).ToArray();
+        }
+        catch (IOException ex) { return ([], $"Cannot read Antigravity daemon metadata: {ex.Message}"); }
+        catch (UnauthorizedAccessException ex) { return ([], $"Cannot read Antigravity daemon metadata: {ex.Message}"); }
+
+        if (files.Length == 0) return ([], null);
+        foreach (string file in files)
+        {
+            ct.ThrowIfCancellationRequested();
+            JsonDocument info;
+            try { info = JsonDocument.Parse(await File.ReadAllTextAsync(file, ct)); }
+            catch (IOException) { continue; }
+            catch (UnauthorizedAccessException) { continue; }
+            catch (JsonException) { continue; }
+
+            using (info)
+            {
+                var root = info.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) continue;
+                if (!TryString(root, "csrfToken", out var token) || token.Length > 512 ||
+                    token.Any(c => c < 0x20 || c > 0x7e))
+                    continue;
+
+                foreach (var (scheme, portField) in new[] { ("https", "httpsPort"), ("http", "httpPort") })
+                {
+                    if (!root.TryGetProperty(portField, out var portValue) ||
+                        portValue.ValueKind != JsonValueKind.Number ||
+                        !portValue.TryGetInt32(out int port) || port is < 1 or > 65535) continue;
+
+                    var quotas = new List<Quota>();
+                    var summaryPools = new HashSet<string>();
+                    foreach (string method in new[] { "RetrieveUserQuotaSummary", "GetUserStatus", "GetCommandModelConfigs" })
+                    {
+                        using var request = new HttpRequestMessage(HttpMethod.Post,
+                            $"{scheme}://127.0.0.1:{port}/exa.language_server_pb.LanguageServerService/{method}");
+                        request.Headers.TryAddWithoutValidation("X-Codeium-Csrf-Token", token);
+                        request.Headers.TryAddWithoutValidation("Connect-Protocol-Version", "1");
+                        request.Content = new StringContent(
+                            """{"metadata":{"ideName":"antigravity","extensionName":"antigravity","locale":"en","ideVersion":"unknown"}}""",
+                            Encoding.UTF8, "application/json");
+                        try
+                        {
+                            using var response = await antigravityHttp.SendAsync(request, ct);
+                            if (!response.IsSuccessStatusCode) continue;
+                            using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(ct));
+                            var parsed = ParseQuotas(json.RootElement, method == "RetrieveUserQuotaSummary");
+                            foreach (var quota in parsed)
+                            {
+                                // Prefer summary buckets over legacy model quotas for the same pool.
+                                if (method == "RetrieveUserQuotaSummary" || !summaryPools.Contains(quota.Pool))
+                                    quotas.Add(quota);
+                            }
+                            if (method == "RetrieveUserQuotaSummary")
+                                summaryPools.UnionWith(parsed.Select(q => q.Pool));
+                            if (quotas.Any(q => q.Pool == "gemini") &&
+                                quotas.Any(q => q.Pool == "antigravity-claude")) break;
+                        }
+                        catch (HttpRequestException) { break; }
+                        catch (JsonException) { }
+                        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { break; }
+                    }
+
+                    if (quotas.Count > 0)
+                    {
+                        return (quotas.GroupBy(q => q.Pool).Select(group =>
+                        {
+                            var distinctBuckets = group
+                                .GroupBy(q => q.Label)
+                                .Select(g => g.OrderByDescending(q => q.Used).First())
+                                .OrderBy(q => q.Label.Contains("5h", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                                .ToList();
+
+                            var mostUsed = distinctBuckets
+                                .OrderByDescending(q => q.Used)
+                                .ThenBy(q => q.Reset ?? DateTimeOffset.MaxValue)
+                                .First();
+
+                            string summary = string.Join(" · ", distinctBuckets.Select(q => $"{q.Label}: {q.Used:0}%"));
+
+                            return new ProviderUsage
+                            {
+                                Id = group.Key,
+                                DisplayName = group.Key == "gemini" ? "Gemini Models" : "Claude & GPT Models",
+                                PlanName = "Antigravity",
+                                UsedPercentage = mostUsed.Used,
+                                UsageSummary = summary,
+                                Source = "Antigravity live",
+                                ResetsAt = mostUsed.Reset,
+                                Status = mostUsed.Used >= 95 ? ProviderStatus.Critical :
+                                    mostUsed.Used >= 80 ? ProviderStatus.Warning : ProviderStatus.Ok
+                            };
+                        }).OrderBy(u => u.Id == "gemini" ? 0 : 1).ToArray(), null);
+                    }
+                }
+            }
+        }
+        return ([], "Antigravity local quota service was unavailable or returned no usable quota.");
+    }
+
+    private static List<Quota> ParseQuotas(JsonElement root, bool summary)
+    {
+        var result = new List<Quota>();
+        if (root.ValueKind != JsonValueKind.Object) return result;
+        if (summary)
+        {
+            if (root.TryGetProperty("response", out var response) && response.ValueKind == JsonValueKind.Object)
+                root = response;
+            if (!root.TryGetProperty("groups", out var groups) || groups.ValueKind != JsonValueKind.Array)
+                return result;
+            foreach (var group in groups.EnumerateArray())
+            {
+                if (group.ValueKind != JsonValueKind.Object ||
+                    !TryString(group, "displayName", out var name) ||
+                    !group.TryGetProperty("buckets", out var buckets) || buckets.ValueKind != JsonValueKind.Array)
+                    continue;
+                string? pool = PoolForName(name);
+                if (pool is null) continue;
+                foreach (var bucket in buckets.EnumerateArray())
+                {
+                    if (bucket.ValueKind != JsonValueKind.Object) continue;
+                    string label = TryString(bucket, "window", out var window) ? window :
+                        TryString(bucket, "bucketId", out var id) ? id : "Quota";
+                    var remaining = bucket.TryGetProperty("remaining", out var nested) && nested.ValueKind == JsonValueKind.Object
+                        ? nested : bucket;
+                    AddQuota(result, pool, label, remaining);
+                }
+            }
+        }
+        else
+        {
+            if (root.TryGetProperty("userStatus", out var status) && status.ValueKind == JsonValueKind.Object)
+                root = status;
+            if (root.TryGetProperty("cascadeModelConfigData", out var config) && config.ValueKind == JsonValueKind.Object)
+                root = config;
+            if (!root.TryGetProperty("clientModelConfigs", out var models) || models.ValueKind != JsonValueKind.Array)
+                return result;
+            foreach (var model in models.EnumerateArray())
+            {
+                if (model.ValueKind != JsonValueKind.Object) continue;
+                if (!TryString(model, "label", out var name) && !TryString(model, "displayName", out name))
+                    continue;
+                string? pool = PoolForName(name);
+                if (pool is not null && model.TryGetProperty("quotaInfo", out var quota))
+                    AddQuota(result, pool, name, quota);
+            }
+        }
+        return result;
+    }
+
+    private static string? PoolForName(string name) =>
+        name.Contains("gemini", StringComparison.OrdinalIgnoreCase) ? "gemini" :
+        name.Contains("claude", StringComparison.OrdinalIgnoreCase) ||
+        name.Contains("gpt", StringComparison.OrdinalIgnoreCase) ? "antigravity-claude" : null;
+
+    private static void AddQuota(List<Quota> quotas, string pool, string label, JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object ||
+            !value.TryGetProperty("remainingFraction", out var fraction) ||
+            fraction.ValueKind != JsonValueKind.Number || !fraction.TryGetDouble(out double remaining) ||
+            !double.IsFinite(remaining) || remaining < 0 || remaining > 1) return;
+        DateTimeOffset? reset = TryString(value, "resetTime", out var time) &&
+            DateTimeOffset.TryParse(time, out var parsed) ? parsed : null;
+        quotas.Add(new Quota(pool, label, (1 - remaining) * 100, reset));
+    }
+
+    private static bool TryString(JsonElement value, string property, out string result)
+    {
+        result = string.Empty;
+        if (value.ValueKind != JsonValueKind.Object || !value.TryGetProperty(property, out var item) ||
+            item.ValueKind != JsonValueKind.String) return false;
+        result = item.GetString() ?? string.Empty;
+        return result.Length > 0;
     }
 
     private ProviderUsage? TryReadAntigravityStateDb()
