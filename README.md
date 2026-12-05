@@ -2,6 +2,10 @@
 
 # AiUsageTray
 
+![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![WPF](https://img.shields.io/badge/WPF-Windows_10%2F11-0078D4?style=for-the-badge&logo=windows&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-12-239120?style=for-the-badge&logo=csharp&logoColor=white)
+
 ### AI usage at a glance, from the Windows system tray
 
 Keep an eye on available quotas and reset times for your AI coding tools
