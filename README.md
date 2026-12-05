@@ -13,7 +13,7 @@ without keeping their dashboards open.
 
 </div>
 
-![Illustration of the AiUsageTray flyout with example quota values](docs/images/usage-preview.svg)
+![Illustration of the AiUsageTray flyout with example quota values](docs/images/usage-preview.png)
 
 *Illustration with example values; available rows and metrics depend on your accounts and local data.*
 
