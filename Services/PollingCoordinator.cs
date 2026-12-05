@@ -38,7 +38,7 @@ public sealed class PollingCoordinator : IDisposable
         {
             var settings = _getSettings();
             var tasks = _providers.Select(p => SafeFetchAsync(p, settings, ct));
-            var results = await Task.WhenAll(tasks);
+            var results = (await Task.WhenAll(tasks)).SelectMany(usages => usages).ToArray();
 
             if (settings.EnableToastAlerts)
             {
@@ -72,22 +72,22 @@ public sealed class PollingCoordinator : IDisposable
         }
     }
 
-    private static async Task<ProviderUsage> SafeFetchAsync(IUsageProvider provider, AppSettings settings, CancellationToken ct)
+    private static async Task<IReadOnlyList<ProviderUsage>> SafeFetchAsync(IUsageProvider provider, AppSettings settings, CancellationToken ct)
     {
         try
         {
-            return await provider.FetchAsync(settings, ct);
+            return await provider.FetchManyAsync(settings, ct);
         }
         catch (Exception ex)
         {
-            return new ProviderUsage
+            return [new ProviderUsage
             {
                 Id = provider.Id,
                 DisplayName = provider.DisplayName,
                 UsageSummary = "Unexpected error",
                 Status = ProviderStatus.Error,
                 ErrorMessage = ex.Message
-            };
+            }];
         }
     }
 

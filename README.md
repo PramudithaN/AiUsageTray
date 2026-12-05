@@ -1,83 +1,112 @@
+<div align="center">
+
 # AiUsageTray
 
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![WPF](https://img.shields.io/badge/WPF-Windows_10%2F11-0078D4?style=for-the-badge&logo=windows&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-12-239120?style=for-the-badge&logo=csharp&logoColor=white)
+### AI usage at a glance, from the Windows system tray
 
-> A lightweight Windows 10/11 system tray widget that monitors AI coding tool quotas and usage across Claude, GitHub Copilot, Cursor, Codex/ChatGPT, and Gemini/Antigravity.
+Keep an eye on available quotas and reset times for your AI coding tools
+without keeping their dashboards open.
 
----
+</div>
 
-## 📖 About This Project
+![Illustration of the AiUsageTray flyout with example quota values](docs/images/usage-preview.svg)
 
-`AiUsageTray` runs silently in the Windows notification area with a dynamic circular progress ring icon reflecting your highest-used AI quota. Clicking the tray icon opens a native-styled flyout summarizing all 5 providers, reset countdowns, and usage details, with optional Windows toast notifications at 80% and 95% thresholds.
+*Illustration with example values; available rows and metrics depend on your accounts and local data.*
 
----
+## Features
 
-## ✨ Features
+- A tray ring and optional draggable taskbar pill show the most-used quota
+  below 100%, or a fully used quota when none is available.
+- A compact flyout shows usage, progress bars, and reset times when available.
+  Disabled and unconfigured providers are hidden.
+- Integrations for Claude, GitHub Copilot, Cursor, Codex / ChatGPT, and
+  Antigravity / Gemini. Some sources provide activity counts rather than quota
+  percentages.
+- Antigravity's local service can show **Gemini Models** and **Claude & GPT
+  Models** as separate rows. Each reports available quota windows, its
+  most-used percentage, and the corresponding reset time. The Claude / GPT row
+  is separate from Claude's own integration.
+- Optional Windows notifications at the warning and critical thresholds.
+- Automatic refresh, refresh on demand, and local Claude and Codex log watching.
+- Optional startup with Windows, browser-cookie discovery, and manual GitHub
+  and Gemini keys in Settings.
 
-- 🎯 **Dynamic Tray Ring** - Circular progress ring in the system tray showing your most-constrained provider, color-coded green/amber/red.
-- 📊 **5 AI Tool Integrations** - Tracks Claude Code & Pro/Max, GitHub Copilot, Cursor, OpenAI Codex CLI / ChatGPT, and Gemini CLI / Antigravity.
-- 🔍 **Auto-Discovery + Cookies** - Reads local CLI logs, IDE SQLite databases (`state.vscdb`), `gh` CLI tokens, and Chromium browser cookies (DPAPI + AES-GCM).
-- ⚡ **Live Local Log Watching** - `FileSystemWatcher` triggers near-instant refreshes when local Claude or Codex session logs update.
-- 🔔 **Quota Toast Alerts** - Sends deduplicated Windows 10/11 toast notifications at 80% and 95% usage per reset window.
-- 🚀 **Run at Startup** - Optional Windows startup registry toggle and manual PAT/API key fallbacks in Settings.
+## Getting started
 
----
+### Requirements
 
-## 🛠️ Tech Stack
+- Windows 10 version 2004 (build 19041) or later, or Windows 11.
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | [.NET 8 WPF](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/) (`net8.0-windows10.0.19041.0`) |
-| Tray Integration | [H.NotifyIcon.Wpf](https://github.com/HavenDV/H.NotifyIcon) (`2.1.3`) |
-| UI Components | [WPF-UI](https://wpfui.lepo.co/) (`3.0.5`) |
-| Local Storage | [Microsoft.Data.Sqlite](https://www.nuget.org/packages/Microsoft.Data.Sqlite) (`8.0.11`) |
-| Notifications | [Microsoft.Toolkit.Uwp.Notifications](https://www.nuget.org/packages/Microsoft.Toolkit.Uwp.Notifications) (`7.1.3`) |
+### Build and run
 
----
-
-## 📋 Prerequisites
-
-- [Windows 10 (19041+) or Windows 11](https://www.microsoft.com/windows)
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-
----
-
-## ⚙️ Getting Started
-
-### 1. Build the project
+From the repository root:
 
 ```powershell
-cd D:\Projects\AiUsageTray
 dotnet restore
 dotnet build -c Release
+dotnet run -c Release
 ```
 
-### 2. Run the widget
+Click the tray icon or the taskbar pill to open the flyout. Use the refresh
+and settings buttons in the flyout, or right-click the tray icon for the
+context menu. Settings lets you choose providers, startup, cookie access,
+notifications, and optional keys.
 
-```powershell
-dotnet run
-```
-
-### 3. Publish as a single `.exe`
+To publish a self-contained executable:
 
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
----
+## Usage sources
 
-## 📁 Project Structure
+| Integration | Sources used |
+|---|---|
+| Claude | Claude Code credentials, a browser session, or local Claude logs |
+| GitHub Copilot | GitHub CLI token or a personal access token |
+| Cursor | Cursor browser session |
+| Codex / ChatGPT | Local Codex session logs or a ChatGPT browser session |
+| Antigravity / Gemini | Antigravity local quota service, cached state, local Gemini sessions, or a Gemini API key check |
 
-```text
-AiUsageTray/
-├── Models/                    # ProviderUsage and AppSettings persistence models
-├── Services/                  # TrayIconRenderer, PollingCoordinator, BrowserCookieReader, StartupService
-│   └── Providers/             # IUsageProvider implementations for Claude, Copilot, Cursor, Codex, Gemini
-├── ViewModels/                # FlyoutViewModel observable state
-├── Views/                     # UsageFlyoutWindow and SettingsWindow XAML + code-behind
-├── App.xaml / App.xaml.cs     # Single-instance host, tray icon wiring, and lifecycle
-├── app.manifest               # PerMonitorV2 DPI awareness manifest
-└── AiUsageTray.csproj         # Project file and NuGet dependencies
+Availability depends on the source and account. A local activity count or an
+API-key connectivity check is not a quota percentage. When Antigravity's live
+service is unavailable, the Gemini integration falls back to cached state,
+local session counts, or the API-key check. A separate Claude / GPT row appears
+only when that pool is reported by the live service.
+
+## Build and test
+
+Run the focused Antigravity quota checks:
+
+```powershell
+dotnet run --project Tests\AiUsageTray.Tests.csproj
 ```
+
+To check a running Antigravity service instead, use:
+
+```powershell
+dotnet run --project Tests\AiUsageTray.Tests.csproj -- --live
+```
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| [`Models`](Models) | Settings and usage models |
+| [`Services`](Services) | Provider integrations, polling, tray rendering, and local discovery |
+| [`ViewModels`](ViewModels) | Flyout state |
+| [`Views`](Views) | Flyout, settings, and taskbar pill |
+| [`Tests`](Tests) | Focused Antigravity quota checks |
+
+## Privacy and local data
+
+AiUsageTray reads local credentials, session logs, cached state, and, when
+enabled, browser cookies to discover usage. Provider integrations may send
+credentials or session cookies to their respective provider APIs. The live
+Antigravity integration reads local daemon metadata and connects to the
+loopback service; it does not send its daemon token to a remote service.
+
+Settings, including optional keys, are saved in
+`%APPDATA%\AiUsageTray\settings.json`. Review the source and protect this file
+as you would other credential-bearing files.

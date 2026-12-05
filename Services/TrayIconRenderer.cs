@@ -81,7 +81,7 @@ public static partial class TrayIconRenderer
 
     private static Color GetProviderColor(string? providerId) => providerId switch
     {
-        "claude" => Color.FromArgb(255, 217, 119, 87),   // Claude coral/orange
+        "claude" or "antigravity-claude" => Color.FromArgb(255, 217, 119, 87),   // Claude coral/orange
         "gemini" => Color.FromArgb(255, 96, 165, 250),   // Gemini/Antigravity blue
         "cursor" => Color.FromArgb(255, 167, 139, 250),  // Cursor purple
         "copilot" => Color.FromArgb(255, 56, 189, 248),  // Copilot cyan
@@ -100,6 +100,7 @@ public static partial class TrayIconRenderer
         switch (providerId)
         {
             case "claude":
+            case "antigravity-claude":
             {
                 // 8-point starburst
                 var pts = new PointF[16];
