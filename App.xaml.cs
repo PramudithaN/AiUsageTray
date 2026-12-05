@@ -46,7 +46,7 @@ public partial class App : Application
             ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
                 request.RequestUri?.IsLoopback == true ||
                 errors == System.Net.Security.SslPolicyErrors.None
-        }) { Timeout = TimeSpan.FromMilliseconds(700) };
+        }) { Timeout = TimeSpan.FromSeconds(8) };
 
         var providers = new IUsageProvider[]
         {
@@ -66,7 +66,8 @@ public partial class App : Application
         {
             ToolTipText = "AI Usage Monitor (loading...)",
             Icon = RenderTrayIcon(null, null),
-            ContextMenu = BuildContextMenu()
+            ContextMenu = BuildContextMenu(),
+            NoLeftClickDelay = true
         };
         _trayIcon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
         _trayIcon.ForceCreate();
@@ -138,7 +139,7 @@ public partial class App : Application
         {
             _flyout.Hide();
         }
-        else
+        else if (!_flyout.WasRecentlyDeactivated)
         {
             _flyout.ShowNearTray();
         }

@@ -12,7 +12,7 @@ if (args.Contains("--live"))
         UseProxy = false,
         ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
             request.RequestUri?.IsLoopback == true || errors == System.Net.Security.SslPolicyErrors.None
-    }) { Timeout = TimeSpan.FromMilliseconds(700) };
+    }) { Timeout = TimeSpan.FromSeconds(8) };
     var actual = await new GeminiUsageProvider(api, local).FetchManyAsync(new AppSettings(), CancellationToken.None);
     foreach (var row in actual)
         Console.WriteLine($"{row.Id}: {row.Source}, {row.Status}");

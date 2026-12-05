@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Text;
@@ -159,6 +160,11 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
             {
                 var root = info.RootElement;
                 if (root.ValueKind != JsonValueKind.Object) continue;
+                if (root.TryGetProperty("pid", out var pidProp) &&
+                    pidProp.ValueKind == JsonValueKind.Number &&
+                    pidProp.TryGetInt32(out int pid) &&
+                    !IsProcessRunning(pid))
+                    continue;
                 if (!TryString(root, "csrfToken", out var token) || token.Length > 512 ||
                     token.Any(c => c < 0x20 || c > 0x7e))
                     continue;
@@ -307,6 +313,24 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
         DateTimeOffset? reset = TryString(value, "resetTime", out var time) &&
             DateTimeOffset.TryParse(time, out var parsed) ? parsed : null;
         quotas.Add(new Quota(pool, label, (1 - remaining) * 100, reset));
+    }
+
+    private static bool IsProcessRunning(int pid)
+    {
+        if (pid <= 0) return false;
+        try
+        {
+            using var proc = Process.GetProcessById(pid);
+            return !proc.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
     }
 
     private static bool TryString(JsonElement value, string property, out string result)
