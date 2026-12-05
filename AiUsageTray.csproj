@@ -8,6 +8,7 @@
     <UseWPF>true</UseWPF>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
     <AssemblyName>AiUsageTray</AssemblyName>
     <RootNamespace>AiUsageTray</RootNamespace>
     <Version>1.0.0</Version>
@@ -16,6 +17,13 @@
   <ItemGroup>
     <Compile Remove="Tests\**\*.cs" />
     <InternalsVisibleTo Include="AiUsageTray.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app-icon.ico" />
+    <Resource Include="Assets\app-icon.png" />
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\logo-dark.png" />
   </ItemGroup>
 
   <ItemGroup>

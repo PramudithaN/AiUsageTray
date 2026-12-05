@@ -119,12 +119,18 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0"
-                           Text="AI usage"
-                           Foreground="#FFFFFFFF"
-                           FontSize="13.5"
-                           FontWeight="SemiBold"
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="pack://application:,,,/Assets/app-icon.png"
+                           Width="15" Height="15"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Margin="0,0,8,0"
                            VerticalAlignment="Center"/>
+                    <TextBlock Text="AI usage"
+                               Foreground="#FFFFFFFF"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
 
                 <TextBlock Grid.Column="1"
                            Text="{Binding LastUpdatedText}"

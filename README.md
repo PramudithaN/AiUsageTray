@@ -1,5 +1,11 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Assets/logo-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="Assets/logo.png">
+  <img alt="AI-USAGE Logo" src="Assets/logo.png" width="320">
+</picture>
+
 # AiUsageTray
 
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
@@ -19,21 +25,17 @@ without keeping their dashboards open.
 
 ## Features
 
-- A tray ring and optional draggable taskbar pill show the most-used quota
-  below 100%, or a fully used quota when none is available.
+- A single native system tray icon with two selectable styles (**Logo + Progress Bar** or **Circular Ring**) that dynamically displays the most-used available provider (below 100%, or 100% if all are exhausted).
+- Switch between **% left (remaining)** and **% used** across the tray icon, progress bars, and `5h` / `weekly` bucket summaries.
 - A compact flyout shows usage, progress bars, and reset times when available.
   Disabled and unconfigured providers are hidden.
 - Integrations for Claude, GitHub Copilot, Cursor, Codex / ChatGPT, and
-  Antigravity / Gemini. Some sources provide activity counts rather than quota
-  percentages.
+  Antigravity / Gemini, with official brand logos. Some sources provide activity counts rather than quota percentages.
 - Antigravity's local service can show **Gemini Models** and **Claude & GPT
-  Models** as separate rows. Each reports available quota windows, its
-  most-used percentage, and the corresponding reset time. The Claude / GPT row
-  is separate from Claude's own integration.
-- Optional Windows notifications at the warning and critical thresholds.
-- Automatic refresh, refresh on demand, and local Claude and Codex log watching.
-- Optional startup with Windows, browser-cookie discovery, and manual GitHub
-  and Gemini keys in Settings.
+  Models** as separate rows with both `5h` and `weekly` windows, automatically syncing when Antigravity starts.
+- Optional Windows toast notifications at 80% and 95% thresholds.
+- Automatic 5-minute refresh, refresh on demand, and local file watchers for Claude, Codex, and Antigravity.
+- Native Windows 11 Fluent Settings window (matching your system Light/Dark theme) with visual style previews, provider toggles, startup with Windows, browser-cookie discovery, optional keys, and GitHub release update check.
 
 ## Getting started
 
@@ -52,10 +54,11 @@ dotnet build -c Release
 dotnet run -c Release
 ```
 
-Click the tray icon or the taskbar pill to open the flyout. Use the refresh
+Click the tray icon to open the flyout. Use the refresh
 and settings buttons in the flyout, or right-click the tray icon for the
-context menu. Settings lets you choose providers, startup, cookie access,
-notifications, and optional keys.
+context menu. Settings lets you pick the taskbar icon style, switch between
+remaining vs. used %, choose providers, enable Windows startup, configure
+notifications, and manage optional keys.
 
 To publish a self-contained executable:
 
