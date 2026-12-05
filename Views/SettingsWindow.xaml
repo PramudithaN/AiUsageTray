@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="AI Usage Settings"
-        Width="400"
+        Width="410"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -11,15 +11,15 @@
         ResizeMode="NoResize">
 
     <Window.Resources>
-        <!-- Modern Toggle Switch Style for CheckBox -->
+        <!-- Toggle Switch -->
         <Style x:Key="ToggleSwitch" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Foreground" Value="#F1F5F9"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Grid Background="Transparent" Margin="0,5">
+                        <Grid Background="Transparent" Margin="0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -27,13 +27,13 @@
                             <ContentPresenter Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
                             <Border x:Name="Track"
                                     Grid.Column="1"
-                                    Width="34" Height="18"
-                                    CornerRadius="9"
-                                    Background="#2A2F3A"
-                                    BorderBrush="#3A404D"
+                                    Width="36" Height="20"
+                                    CornerRadius="10"
+                                    Background="#262C38"
+                                    BorderBrush="#363E4E"
                                     BorderThickness="1">
                                 <Ellipse x:Name="Thumb"
-                                         Width="12" Height="12"
+                                         Width="14" Height="14"
                                          Fill="#94A3B8"
                                          HorizontalAlignment="Left"
                                          Margin="2,0,0,0"/>
@@ -53,7 +53,7 @@
             </Setter>
         </Style>
 
-        <!-- Dark PasswordBox Style -->
+        <!-- Dark PasswordBox -->
         <Style x:Key="DarkPasswordBox" TargetType="PasswordBox">
             <Setter Property="Background" Value="#14171F"/>
             <Setter Property="Foreground" Value="#F8FAFC"/>
@@ -129,7 +129,7 @@
                 <TextBlock Grid.Column="0"
                            Text="Settings"
                            Foreground="#FFFFFF"
-                           FontSize="14"
+                           FontSize="14.5"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
 
@@ -144,47 +144,92 @@
             <Border Height="1" Background="#14FFFFFF" Margin="16,0"/>
 
             <StackPanel Margin="16,12,16,16">
-                <!-- General Card -->
-                <TextBlock Text="GENERAL" Foreground="#64748B" FontSize="10.5" FontWeight="SemiBold" Margin="2,0,0,6"/>
-                <Border Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,6" Margin="0,0,0,14">
+                <!-- Featured / Most Used Options -->
+                <TextBlock Text="DISPLAY &amp; BEHAVIOR" Foreground="#60A5FA" FontSize="10.5" FontWeight="SemiBold" Margin="2,0,0,6"/>
+                <Border Background="#142563EB" BorderBrush="#333B82F6" BorderThickness="1" CornerRadius="10" Padding="12,6" Margin="0,0,0,14">
                     <StackPanel>
-                        <CheckBox x:Name="RunAtStartupCheck" Style="{StaticResource ToggleSwitch}" Content="Run at Windows startup"/>
-                        <Border Height="1" Background="#0DFFFFFF"/>
-                        <CheckBox x:Name="ShowPillCheck" Style="{StaticResource ToggleSwitch}" Content="Show percentage on taskbar"/>
-                        <Border Height="1" Background="#0DFFFFFF"/>
-                        <CheckBox x:Name="UseBrowserCookiesCheck" Style="{StaticResource ToggleSwitch}" Content="Read Chrome/Edge cookies"/>
-                        <Border Height="1" Background="#0DFFFFFF"/>
-                        <CheckBox x:Name="EnableToastsCheck" Style="{StaticResource ToggleSwitch}" Content="Toast alerts at 80% &amp; 95%"/>
+                        <CheckBox x:Name="ShowPillCheck" Style="{StaticResource ToggleSwitch}">
+                            <StackPanel>
+                                <TextBlock Text="Show percentage on taskbar" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="Display live usage % beside the system tray" Foreground="#94A3B8" FontSize="11"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <Border Height="1" Background="#1AFFFFFF"/>
+                        <CheckBox x:Name="RunAtStartupCheck" Style="{StaticResource ToggleSwitch}">
+                            <StackPanel>
+                                <TextBlock Text="Run at Windows startup" Foreground="#F1F5F9" FontSize="12.5" FontWeight="Medium"/>
+                                <TextBlock Text="Launch automatically when you sign in" Foreground="#94A3B8" FontSize="11"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <Border Height="1" Background="#1AFFFFFF"/>
+                        <CheckBox x:Name="EnableToastsCheck" Style="{StaticResource ToggleSwitch}">
+                            <StackPanel>
+                                <TextBlock Text="Quota alerts at 80% &amp; 95%" Foreground="#F1F5F9" FontSize="12.5" FontWeight="Medium"/>
+                                <TextBlock Text="Notify before hitting rate limits" Foreground="#94A3B8" FontSize="11"/>
+                            </StackPanel>
+                        </CheckBox>
                     </StackPanel>
                 </Border>
 
-                <!-- Providers Card -->
-                <TextBlock Text="PROVIDERS" Foreground="#64748B" FontSize="10.5" FontWeight="SemiBold" Margin="2,0,0,6"/>
-                <Border Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,6" Margin="0,0,0,14">
+                <!-- Providers in Priority Order -->
+                <TextBlock Text="AI PROVIDERS" Foreground="#64748B" FontSize="10.5" FontWeight="SemiBold" Margin="2,0,0,6"/>
+                <Border Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,6" Margin="0,0,0,12">
                     <StackPanel>
-                        <CheckBox x:Name="ClaudeCheck" Style="{StaticResource ToggleSwitch}" Content="Claude Code / Pro"/>
+                        <CheckBox x:Name="GeminiCheck" Style="{StaticResource ToggleSwitch}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="#60A5FA" Margin="0,0,8,0"/>
+                                <TextBlock Text="Antigravity / Gemini" Foreground="#F8FAFC" FontWeight="Medium"/>
+                            </StackPanel>
+                        </CheckBox>
                         <Border Height="1" Background="#0DFFFFFF"/>
-                        <CheckBox x:Name="CopilotCheck" Style="{StaticResource ToggleSwitch}" Content="GitHub Copilot"/>
+                        <CheckBox x:Name="ClaudeCheck" Style="{StaticResource ToggleSwitch}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="#D97757" Margin="0,0,8,0"/>
+                                <TextBlock Text="Claude Code / Pro" Foreground="#F1F5F9"/>
+                            </StackPanel>
+                        </CheckBox>
                         <Border Height="1" Background="#0DFFFFFF"/>
-                        <CheckBox x:Name="CursorCheck" Style="{StaticResource ToggleSwitch}" Content="Cursor"/>
+                        <CheckBox x:Name="CursorCheck" Style="{StaticResource ToggleSwitch}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="#A78BFA" Margin="0,0,8,0"/>
+                                <TextBlock Text="Cursor" Foreground="#F1F5F9"/>
+                            </StackPanel>
+                        </CheckBox>
                         <Border Height="1" Background="#0DFFFFFF"/>
-                        <CheckBox x:Name="CodexCheck" Style="{StaticResource ToggleSwitch}" Content="Codex / ChatGPT"/>
+                        <CheckBox x:Name="CopilotCheck" Style="{StaticResource ToggleSwitch}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="#38BDF8" Margin="0,0,8,0"/>
+                                <TextBlock Text="GitHub Copilot" Foreground="#F1F5F9"/>
+                            </StackPanel>
+                        </CheckBox>
                         <Border Height="1" Background="#0DFFFFFF"/>
-                        <CheckBox x:Name="GeminiCheck" Style="{StaticResource ToggleSwitch}" Content="Antigravity / Gemini"/>
+                        <CheckBox x:Name="CodexCheck" Style="{StaticResource ToggleSwitch}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="#22C55E" Margin="0,0,8,0"/>
+                                <TextBlock Text="Codex / ChatGPT" Foreground="#F1F5F9"/>
+                            </StackPanel>
+                        </CheckBox>
                     </StackPanel>
                 </Border>
 
-                <!-- Optional Manual Fallbacks -->
-                <TextBlock Text="OPTIONAL FALLBACK KEYS" Foreground="#64748B" FontSize="10.5" FontWeight="SemiBold" Margin="2,0,0,6"/>
-                <Border Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Text="GitHub PAT (if gh CLI is not signed in)" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,4"/>
-                        <PasswordBox x:Name="GitHubPatBox" Style="{StaticResource DarkPasswordBox}" Margin="0,0,0,10"/>
+                <!-- Collapsible Advanced & Fallback Keys -->
+                <Expander Foreground="#94A3B8" FontSize="11.5" Margin="0,0,0,14" IsExpanded="False">
+                    <Expander.Header>
+                        <TextBlock Text="Advanced &amp; API Fallback Keys" Foreground="#94A3B8" FontSize="11.5" FontWeight="Medium"/>
+                    </Expander.Header>
+                    <Border Background="#0DFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,6,0,0">
+                        <StackPanel>
+                            <CheckBox x:Name="UseBrowserCookiesCheck" Style="{StaticResource ToggleSwitch}" Content="Read Chrome/Edge cookies for web quotas"/>
+                            <Border Height="1" Background="#0DFFFFFF" Margin="0,2,0,8"/>
 
-                        <TextBlock Text="Gemini API Key" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,4"/>
-                        <PasswordBox x:Name="GeminiKeyBox" Style="{StaticResource DarkPasswordBox}"/>
-                    </StackPanel>
-                </Border>
+                            <TextBlock Text="GitHub PAT (if gh CLI is not signed in)" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,4"/>
+                            <PasswordBox x:Name="GitHubPatBox" Style="{StaticResource DarkPasswordBox}" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="Gemini API Key" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,4"/>
+                            <PasswordBox x:Name="GeminiKeyBox" Style="{StaticResource DarkPasswordBox}"/>
+                        </StackPanel>
+                    </Border>
+                </Expander>
 
                 <!-- Action Buttons -->
                 <Grid>

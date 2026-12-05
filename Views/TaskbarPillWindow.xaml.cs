@@ -15,7 +15,7 @@ public partial class TaskbarPillWindow : Window
     private const uint SwpNoMove = 0x0002;
     private const uint SwpNoSize = 0x0001;
     private const uint SwpNoActivate = 0x0010;
-    private const uint SwpShowWindow = 0x0040;
+    private const uint GwHwndPrev = 3;
     private static readonly nint HwndTopMost = new(-1);
 
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
@@ -31,6 +31,9 @@ public partial class TaskbarPillWindow : Window
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern nint GetWindow(nint hWnd, uint uCmd);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern int GetWindowLong(nint hWnd, int nIndex);
@@ -55,12 +58,28 @@ public partial class TaskbarPillWindow : Window
     {
         InitializeComponent();
         SourceInitialized += (_, _) => ApplyToolWindowStyle();
-        _zOrderTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _zOrderTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _zOrderTimer.Tick += (_, _) =>
         {
-            if (IsVisible) EnsureAboveTaskbar();
+            if (IsVisible && IsBelowTaskbar()) EnsureAboveTaskbar();
         };
         _zOrderTimer.Start();
+    }
+
+    private bool IsBelowTaskbar()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        nint shellTray = FindWindow("Shell_TrayWnd", null);
+        if (hwnd == 0 || shellTray == 0) return false;
+
+        // Walk upward in Z-order from our window; if we encounter Shell_TrayWnd above us, we are buried.
+        nint cur = GetWindow(hwnd, GwHwndPrev);
+        while (cur != 0)
+        {
+            if (cur == shellTray) return true;
+            cur = GetWindow(cur, GwHwndPrev);
+        }
+        return false;
     }
 
     private void ApplyToolWindowStyle()
@@ -76,7 +95,7 @@ public partial class TaskbarPillWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != 0)
         {
-            SetWindowPos(hwnd, HwndTopMost, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate | SwpShowWindow);
+            SetWindowPos(hwnd, HwndTopMost, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
         }
     }
 
