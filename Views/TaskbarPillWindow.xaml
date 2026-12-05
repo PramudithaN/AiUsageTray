@@ -14,14 +14,21 @@
         MouseMove="Pill_MouseMove">
 
     <Border x:Name="PillBorder"
-            CornerRadius="8"
-            Background="#E614171F"
-            BorderBrush="#26FFFFFF"
-            BorderThickness="1"
-            Padding="8,5"
+            CornerRadius="5"
+            Padding="6,4"
             Cursor="Hand">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="#01000000"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#1FFFFFFF"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Viewbox Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
+            <Viewbox Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center">
                 <Path x:Name="ProviderLogoPath"
                       Width="24" Height="24"
                       Stretch="Uniform"
@@ -31,8 +38,9 @@
             <TextBlock x:Name="PercentText"
                        Text="--"
                        Foreground="#F8FAFC"
+                       FontFamily="Segoe UI"
                        FontSize="12"
-                       FontWeight="SemiBold"
+                       FontWeight="Normal"
                        VerticalAlignment="Center"/>
         </StackPanel>
     </Border>
