@@ -52,7 +52,9 @@ jobs:
               --self-contained true `
               -p:PublishSingleFile=true `
               -p:IncludeNativeLibrariesForSelfExtract=true `
-              -p:EnableCompressionInSingleFile=false `
+              -p:EnableCompressionInSingleFile=true `
+              -p:DebugType=none `
+              -p:DebugSymbols=false `
               -p:Version=$ver `
               -p:AssemblyVersion="$ver.0" `
               -p:FileVersion="$ver.0" `
