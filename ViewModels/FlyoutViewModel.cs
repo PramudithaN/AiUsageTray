@@ -9,8 +9,15 @@ public sealed class FlyoutViewModel : INotifyPropertyChanged
 {
     private string _lastUpdatedText = "Refreshing...";
     private bool _isRefreshing;
+    private bool _hasNoProviders;
 
     public ObservableCollection<ProviderUsage> Providers { get; } = [];
+
+    public bool HasNoProviders
+    {
+        get => _hasNoProviders;
+        private set { _hasNoProviders = value; OnPropertyChanged(); }
+    }
 
     public string LastUpdatedText
     {
@@ -27,10 +34,11 @@ public sealed class FlyoutViewModel : INotifyPropertyChanged
     public void UpdateProviders(IReadOnlyList<ProviderUsage> usages)
     {
         Providers.Clear();
-        foreach (var usage in usages)
+        foreach (var usage in usages.Where(u => u.Status != ProviderStatus.NotConfigured))
         {
             Providers.Add(usage);
         }
+        HasNoProviders = Providers.Count == 0;
         LastUpdatedText = $"Updated {DateTime.Now:HH:mm:ss}";
     }
 

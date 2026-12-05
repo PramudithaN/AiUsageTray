@@ -78,8 +78,10 @@ public partial class App : Application
             if (_trayIcon is not null)
             {
                 _trayIcon.Icon = TrayIconRenderer.CreateRingIcon(maxPct);
-                var lines = usages.Select(u => $"{u.DisplayName}: {u.PercentageDisplay} ({u.UsageSummary})");
-                string tooltip = string.Join(Environment.NewLine, lines);
+                var activeUsages = usages.Where(u => u.Status != ProviderStatus.NotConfigured).ToList();
+                string tooltip = activeUsages.Count > 0
+                    ? string.Join(Environment.NewLine, activeUsages.Select(u => $"{u.DisplayName}: {u.PercentageDisplay} ({u.UsageSummary})"))
+                    : "AI Usage Monitor: No AI tools detected";
                 // Windows NotifyIcon tooltip max length is 127 chars
                 _trayIcon.ToolTipText = tooltip.Length > 127 ? tooltip[..124] + "..." : tooltip;
             }
