@@ -69,6 +69,13 @@ jobs:
             $exeOut = "dist/AiUsageTray-$rid.exe"
             Copy-Item "$outDir/AiUsageTray.exe" $exeOut -Force
             Compress-Archive -Path $exeOut -DestinationPath "dist/AiUsageTray-$rid.zip" -Force
+
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            if (-not (Test-Path $iscc)) {
+              choco install innosetup -y --no-progress
+            }
+            & $iscc "/DMyAppVersion=$ver" "/DMyRid=$rid" "/DMySourceExe=..\dist\AiUsageTray-$rid.exe" "/DMyOutputDir=..\dist" "installer\AiUsageTray.iss"
+            if ($LASTEXITCODE -ne 0) { throw "ISCC failed for $rid" }
           }
 
           Get-FileHash dist/AiUsageTray-* -Algorithm SHA256 |
@@ -89,15 +96,17 @@ jobs:
           generate_release_notes: true
           body: |
             ## Downloads
-            - **Windows (x64 — most PCs):** `AiUsageTray-win-x64.exe` (or `AiUsageTray-win-x64.zip`)
-            - **Windows (ARM64):** `AiUsageTray-win-arm64.exe` (or `AiUsageTray-win-arm64.zip`)
+            - **Windows Installer (x64 — recommended):** `AiUsageTray-Setup-win-x64.exe`
+            - **Windows Installer (ARM64):** `AiUsageTray-Setup-win-arm64.exe`
+            - **Portable (no install):** `AiUsageTray-win-x64.exe` / `AiUsageTray-win-arm64.exe` (or `.zip`)
             - **Checksums:** `SHA256SUMS.txt`
 
-            No installation or admin rights required (`asInvoker`).
-            If enabling **Run at startup**, move `AiUsageTray.exe` to a permanent folder (outside `Downloads`) first.
+            No admin rights required (installs per-user to `%LocalAppData%\Programs\AI Usage Tray`, with Start Menu, Desktop shortcut, and Startup options).
 
             > **Note on Windows SmartScreen:** Until code signing is enabled, Windows may show *"Windows protected your PC"* on first launch — click **More info → Run anyway**.
           files: |
+            dist/AiUsageTray-Setup-win-x64.exe
+            dist/AiUsageTray-Setup-win-arm64.exe
             dist/AiUsageTray-win-x64.exe
             dist/AiUsageTray-win-x64.zip
             dist/AiUsageTray-win-arm64.exe
