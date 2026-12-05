@@ -1,13 +1,52 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace AiUsageTray.Views;
 
 public partial class TaskbarPillWindow : Window
 {
+    private const int GwlExStyle = -20;
+    private const int WsExToolWindow = 0x00000080;
+    private const int WsExNoActivate = 0x08000000;
+    private const uint SwpNoMove = 0x0002;
+    private const uint SwpNoSize = 0x0001;
+    private const uint SwpNoActivate = 0x0010;
+    private const uint SwpShowWindow = 0x0040;
+    private static readonly nint HwndTopMost = new(-1);
+
+    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern nint FindWindow(string lpClassName, string? lpWindowName);
+
+    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern nint FindWindowEx(nint hwndParent, nint hwndChildAfter, string lpszClass, string? lpszWindow);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetWindowRect(nint hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int GetWindowLong(nint hWnd, int nIndex);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int SetWindowLong(nint hWnd, int nIndex, int dwNewLong);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
     private Point _dragStart;
     private bool _isDragging;
+    private readonly DispatcherTimer _zOrderTimer;
 
     public event Action? PillClicked;
     public event Action<double, double>? PillMoved;
@@ -15,13 +54,37 @@ public partial class TaskbarPillWindow : Window
     public TaskbarPillWindow()
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => ApplyToolWindowStyle();
+        _zOrderTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _zOrderTimer.Tick += (_, _) =>
+        {
+            if (IsVisible) EnsureAboveTaskbar();
+        };
+        _zOrderTimer.Start();
+    }
+
+    private void ApplyToolWindowStyle()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == 0) return;
+        int exStyle = GetWindowLong(hwnd, GwlExStyle);
+        SetWindowLong(hwnd, GwlExStyle, exStyle | WsExToolWindow | WsExNoActivate);
+    }
+
+    private void EnsureAboveTaskbar()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != 0)
+        {
+            SetWindowPos(hwnd, HwndTopMost, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate | SwpShowWindow);
+        }
     }
 
     public void PositionOnTaskbar(double? savedLeft, double? savedTop)
     {
         UpdateLayout();
-        double width = ActualWidth > 0 ? ActualWidth : 68;
-        double height = ActualHeight > 0 ? ActualHeight : 28;
+        double width = ActualWidth > 0 ? ActualWidth : 64;
+        double height = ActualHeight > 0 ? ActualHeight : 26;
         double screenW = SystemParameters.PrimaryScreenWidth;
         double screenH = SystemParameters.PrimaryScreenHeight;
 
@@ -32,17 +95,40 @@ public partial class TaskbarPillWindow : Window
             Left = savedLeft.Value;
             Top = savedTop.Value;
         }
+        else if (TryGetTrayNotifyDipRect(out var trayRect))
+        {
+            Left = Math.Max(0, trayRect.Left - width - 6);
+            Top = trayRect.Top + (trayRect.Height - height) / 2.0;
+        }
         else
         {
             var workArea = SystemParameters.WorkArea;
             double taskbarHeight = Math.Max(36, screenH - workArea.Bottom);
 
-            Left = Math.Max(0, workArea.Right - width - 190);
+            Left = Math.Max(0, workArea.Right - width - 340);
             Top = workArea.Bottom + (taskbarHeight - height) / 2.0;
         }
 
-        Topmost = false;
-        Topmost = true;
+        EnsureAboveTaskbar();
+    }
+
+    private bool TryGetTrayNotifyDipRect(out Rect dipRect)
+    {
+        dipRect = Rect.Empty;
+        nint shellTray = FindWindow("Shell_TrayWnd", null);
+        if (shellTray == 0) return false;
+
+        nint trayNotify = FindWindowEx(shellTray, 0, "TrayNotifyWnd", null);
+        nint target = trayNotify != 0 ? trayNotify : shellTray;
+        if (!GetWindowRect(target, out RECT raw)) return false;
+
+        var source = PresentationSource.FromVisual(this);
+        Matrix transform = source?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
+        Point tl = transform.Transform(new Point(raw.Left, raw.Top));
+        Point br = transform.Transform(new Point(raw.Right, raw.Bottom));
+
+        dipRect = new Rect(tl, br);
+        return dipRect.Width > 0 && dipRect.Height > 0;
     }
 
     public void UpdateDisplay(string? providerId, string? providerName, double? usedPercent)
@@ -70,6 +156,7 @@ public partial class TaskbarPillWindow : Window
         else if (usedPercent >= 70) colorHex = "#F59E0B";
 
         ProviderLogoPath.Fill = (Brush)new BrushConverter().ConvertFromString(colorHex)!;
+        if (IsVisible) EnsureAboveTaskbar();
     }
 
     private void Pill_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -101,5 +188,11 @@ public partial class TaskbarPillWindow : Window
             PillClicked?.Invoke();
         }
         _isDragging = false;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _zOrderTimer.Stop();
+        base.OnClosed(e);
     }
 }
