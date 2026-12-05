@@ -48,7 +48,7 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
         };
     }
 
-    private static ProviderUsage? TryReadLatestCodexRateLimit(string sessionsDir)
+    private ProviderUsage? TryReadLatestCodexRateLimit(string sessionsDir)
     {
         try
         {
