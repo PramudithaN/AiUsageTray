@@ -1,11 +1,13 @@
 using System.Windows;
-using System.Windows.Input;
+using System.Windows.Controls;
 using AiUsageTray.Models;
 using AiUsageTray.Services;
+using Wpf.Ui.Appearance;
+using Wpf.Ui.Controls;
 
 namespace AiUsageTray.Views;
 
-public partial class SettingsWindow : Window
+public partial class SettingsWindow : FluentWindow
 {
     private readonly AppSettings _settings;
     public event Action<AppSettings>? SettingsSaved;
@@ -13,6 +15,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow(AppSettings settings)
     {
         InitializeComponent();
+        ApplicationThemeManager.ApplySystemTheme();
         _settings = settings;
 
         RunAtStartupCheck.IsChecked = StartupService.IsEnabled();
@@ -31,7 +34,18 @@ public partial class SettingsWindow : Window
         GeminiKeyBox.Password = settings.GeminiApiKey ?? string.Empty;
     }
 
-    private void Save_Click(object sender, RoutedEventArgs e)
+    private void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (GeneralPage is null || NavList.SelectedItem is not ListBoxItem item) return;
+
+        string? tag = item.Tag?.ToString();
+        GeneralPage.Visibility = tag == "General" ? Visibility.Visible : Visibility.Collapsed;
+        ProvidersPage.Visibility = tag == "Providers" ? Visibility.Visible : Visibility.Collapsed;
+        KeysPage.Visibility = tag == "Keys" ? Visibility.Visible : Visibility.Collapsed;
+        AboutPage.Visibility = tag == "About" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SaveCurrentSettings()
     {
         bool startup = RunAtStartupCheck.IsChecked == true;
         _settings.RunAtStartup = startup;
@@ -53,19 +67,21 @@ public partial class SettingsWindow : Window
 
         _settings.Save();
         SettingsSaved?.Invoke(_settings);
+    }
+
+    private void Ok_Click(object sender, RoutedEventArgs e)
+    {
+        SaveCurrentSettings();
         Close();
+    }
+
+    private void Apply_Click(object sender, RoutedEventArgs e)
+    {
+        SaveCurrentSettings();
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
         Close();
-    }
-
-    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ButtonState == MouseButtonState.Pressed)
-        {
-            DragMove();
-        }
     }
 }

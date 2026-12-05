@@ -9,6 +9,8 @@ public enum ProviderStatus
     Error
 }
 
+public sealed record QuotaBucket(string Label, double UsedPercentage);
+
 public sealed class ProviderUsage
 {
     public required string Id { get; init; }
@@ -21,9 +23,29 @@ public sealed class ProviderUsage
     public double? UsedPercentage { get; init; }
 
     /// <summary>
+    /// Optional breakdown buckets (e.g. 5h, weekly) so summary updates dynamically for used vs remaining.
+    /// </summary>
+    public IReadOnlyList<QuotaBucket> Buckets { get; init; } = [];
+
+    /// <summary>
     /// Primary metric label, e.g. "420 / 500 requests" or "1.4M / 2M tokens".
     /// </summary>
     public string UsageSummary { get; init; } = "Not configured";
+
+    public string SummaryDisplay
+    {
+        get
+        {
+            if (Buckets.Count == 0) return UsageSummary;
+            return string.Join(" · ", Buckets.Select(b =>
+            {
+                double val = ShowRemaining
+                    ? Math.Clamp(100.0 - b.UsedPercentage, 0, 100)
+                    : Math.Clamp(b.UsedPercentage, 0, 100);
+                return ShowRemaining ? $"{b.Label}: {val:0}% left" : $"{b.Label}: {val:0}%";
+            }));
+        }
+    }
 
     /// <summary>
     /// Secondary detail, e.g. source ("Local CLI", "Browser Cookie", "GitHub API").

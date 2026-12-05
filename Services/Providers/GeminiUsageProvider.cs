@@ -218,6 +218,9 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
                                 .First();
 
                             string summary = string.Join(" · ", distinctBuckets.Select(q => $"{q.Label}: {q.Used:0}%"));
+                            var bucketRecords = distinctBuckets
+                                .Select(q => new QuotaBucket(q.Label, q.Used))
+                                .ToArray();
 
                             return new ProviderUsage
                             {
@@ -225,6 +228,7 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
                                 DisplayName = group.Key == "gemini" ? "Gemini Models" : "Claude & GPT Models",
                                 PlanName = "Antigravity",
                                 UsedPercentage = mostUsed.Used,
+                                Buckets = bucketRecords,
                                 UsageSummary = summary,
                                 Source = "Antigravity live",
                                 ResetsAt = mostUsed.Reset,

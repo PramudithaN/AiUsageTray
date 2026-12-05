@@ -40,7 +40,7 @@ public sealed class FlyoutViewModel : INotifyPropertyChanged
             Providers.Add(usage);
         }
         HasNoProviders = Providers.Count == 0;
-        LastUpdatedText = $"Updated {DateTime.Now:HH:mm:ss}";
+        LastUpdatedText = $"Updated {DateTime.Now:HH:mm}";
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

@@ -31,11 +31,11 @@ public static partial class TrayIconRenderer
         int barX = scale;
         int barW = size - scale * 2;
 
-        // Upper area: crisp centered provider logo
+        // Upper area: crisp centered provider logo with breathing room above bar
         g.SmoothingMode = SmoothingMode.AntiAlias;
         Color accentColor = GetProviderColor(providerId);
-        float logoCenterY = (barY - scale) / 2f;
-        float logoRadius = Math.Min(size * 0.28f, (barY - scale) * 0.44f);
+        float logoCenterY = (barY - scale * 2) / 2f;
+        float logoRadius = Math.Min(size * 0.23f, (barY - scale * 2) * 0.36f);
         DrawProviderLogoAt(g, providerId, accentColor, size / 2f, logoCenterY, logoRadius, size);
 
         // Bottom: sharp pixel-aligned progress bar
@@ -229,7 +229,7 @@ public static partial class TrayIconRenderer
             }
             default:
             {
-                // Official Google Gemini curved 4-point star
+                // Official Google 4-color Gemini curved 4-point star
                 float s = r * 1.15f;
                 float c = s * 0.552f;
                 using var path = new GraphicsPath();
@@ -238,7 +238,25 @@ public static partial class TrayIconRenderer
                 path.AddBezier(cx, cy + s, cx, cy + s - c, cx - s + c, cy, cx - s, cy);
                 path.AddBezier(cx - s, cy, cx - s + c, cy, cx, cy - s + c, cx, cy - s);
                 path.CloseFigure();
-                g.FillPath(brush, path);
+
+                // 4-color Google Gemini gradient (Red -> Yellow -> Blue -> Green)
+                using var lgb = new LinearGradientBrush(
+                    new PointF(cx - s, cy - s),
+                    new PointF(cx + s, cy + s),
+                    Color.FromArgb(255, 234, 67, 53),
+                    Color.FromArgb(255, 52, 168, 83));
+                lgb.InterpolationColors = new ColorBlend
+                {
+                    Colors =
+                    [
+                        Color.FromArgb(255, 234, 67, 53),  // Red
+                        Color.FromArgb(255, 251, 188, 4),  // Yellow
+                        Color.FromArgb(255, 66, 133, 244), // Blue
+                        Color.FromArgb(255, 52, 168, 83)   // Green
+                    ],
+                    Positions = [0f, 0.35f, 0.68f, 1f]
+                };
+                g.FillPath(lgb, path);
                 break;
             }
         }

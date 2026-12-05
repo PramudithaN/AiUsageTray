@@ -36,6 +36,7 @@ public partial class App : Application
         }
 
         _settings = AppSettings.Load();
+        Wpf.Ui.Appearance.ApplicationThemeManager.ApplySystemTheme();
         _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         _antigravityHttpClient = new HttpClient(new HttpClientHandler
         {
@@ -96,7 +97,7 @@ public partial class App : Application
 
             var activeUsages = usages.Where(u => u.Status != ProviderStatus.NotConfigured).ToList();
             string tooltip = activeUsages.Count > 0
-                ? string.Join(Environment.NewLine, activeUsages.Select(u => $"{u.DisplayName}: {u.PercentageDisplay} ({u.UsageSummary})"))
+                ? string.Join(Environment.NewLine, activeUsages.Select(u => $"{u.DisplayName}: {u.PercentageDisplay} ({u.SummaryDisplay})"))
                 : "AI Usage Monitor: No AI tools detected";
             // Windows NotifyIcon tooltip max length is 127 chars
             string clippedTooltip = tooltip.Length > 127 ? tooltip[..124] + "..." : tooltip;
