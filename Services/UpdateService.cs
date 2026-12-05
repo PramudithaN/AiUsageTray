@@ -30,6 +30,7 @@ public sealed record DownloadProgress(
 public static class UpdateService
 {
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/PramudithaN/AiUsageTray/releases/latest";
+    private const long MaxDownloadBytes = 350L * 1024 * 1024;
 
     public static Version CurrentVersion
     {
@@ -130,6 +131,9 @@ public static class UpdateService
             throw new InvalidOperationException("Release is missing binary or checksum assets.");
         }
 
+        if (Path.GetFileName(update.AssetName) != update.AssetName || update.AssetName.Contains('\\') || update.AssetName.Contains('/'))
+            throw new InvalidOperationException("Invalid release asset name.");
+
         if (!IsTrustedHttpsUrl(update.AssetUrl) || !IsTrustedHttpsUrl(update.ChecksumsUrl))
         {
             throw new InvalidOperationException("Untrusted download URL.");
@@ -147,26 +151,23 @@ public static class UpdateService
         string downloadedExe = Path.Combine(tempDir, update.AssetName);
         string checksumsPath = Path.Combine(tempDir, "SHA256SUMS.txt");
 
-        progress?.Report(new DownloadProgress(0, null, "Fetching checksums"));
-        await DownloadFileAsync(client, update.ChecksumsUrl, checksumsPath, null, ct);
-        string? expectedHash = ParseExpectedHash(await File.ReadAllLinesAsync(checksumsPath, ct), update.AssetName);
-        if (string.IsNullOrWhiteSpace(expectedHash))
+        try
         {
-            throw new InvalidOperationException($"Checksum entry for {update.AssetName} not found.");
-        }
+            progress?.Report(new DownloadProgress(0, null, "Fetching checksums"));
+            await DownloadFileAsync(client, update.ChecksumsUrl, checksumsPath, null, ct);
+            string? expectedHash = ParseExpectedHash(await File.ReadAllLinesAsync(checksumsPath, ct), update.AssetName);
+            if (string.IsNullOrWhiteSpace(expectedHash))
+                throw new InvalidOperationException($"Checksum entry for {update.AssetName} not found.");
 
-        await DownloadFileAsync(client, update.AssetUrl, downloadedExe, progress, ct);
-        progress?.Report(new DownloadProgress(1, 1, "Verifying"));
-        string actualHash = await ComputeSha256Async(downloadedExe, ct);
-        if (!actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
-        {
-            File.Delete(downloadedExe);
-            throw new InvalidOperationException("SHA-256 verification failed for downloaded update.");
-        }
+            await DownloadFileAsync(client, update.AssetUrl, downloadedExe, progress, ct);
+            progress?.Report(new DownloadProgress(1, 1, "Verifying"));
+            string actualHash = await ComputeSha256Async(downloadedExe, ct);
+            if (!actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("SHA-256 verification failed for downloaded update.");
 
-        string scriptPath = Path.Combine(tempDir, "apply-update.cmd");
-        int pid = Environment.ProcessId;
-        string script = $"""
+            string scriptPath = Path.Combine(tempDir, "apply-update.cmd");
+            int pid = Environment.ProcessId;
+            string script = $"""
             @echo off
             setlocal
             :waitloop
@@ -176,21 +177,30 @@ public static class UpdateService
               goto waitloop
             )
             copy /y "{downloadedExe}" "{currentExe}" >nul
-            if errorlevel 1 exit /b 1
+            if errorlevel 1 (
+              rd /s /q "{tempDir}" >nul 2>&1
+              exit /b 1
+            )
             start "" "{currentExe}"
             rd /s /q "{tempDir}" >nul 2>&1
             """;
 
-        await File.WriteAllTextAsync(scriptPath, script, ct);
+            await File.WriteAllTextAsync(scriptPath, script, ct);
 
-        Process.Start(new ProcessStartInfo
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = $"/c \"{scriptPath}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden
+            });
+        }
+        catch
         {
-            FileName = "cmd.exe",
-            Arguments = $"/c \"{scriptPath}\"",
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            WindowStyle = ProcessWindowStyle.Hidden
-        });
+            try { Directory.Delete(tempDir, true); } catch { }
+            throw;
+        }
     }
 
     private static Version Normalize(Version v) =>
@@ -200,7 +210,7 @@ public static class UpdateService
         Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
         uri.Scheme == Uri.UriSchemeHttps &&
         (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
-         uri.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase));
+         uri.Host.Equals("release-assets.githubusercontent.com", StringComparison.OrdinalIgnoreCase));
 
     private static async Task DownloadFileAsync(
         HttpClient client,
@@ -215,26 +225,22 @@ public static class UpdateService
         resp.EnsureSuccessStatusCode();
 
         long? totalBytes = resp.Content.Headers.ContentLength;
+        if (totalBytes > MaxDownloadBytes) throw new InvalidOperationException("Release asset exceeds the download size limit.");
         await using var src = await resp.Content.ReadAsStreamAsync(ct);
         await using var dst = File.Create(destPath);
-
-        if (progress is null)
-        {
-            await src.CopyToAsync(dst, ct);
-            return;
-        }
 
         byte[] buffer = new byte[81920];
         long totalRead = 0;
         long lastReported = 0;
-        progress.Report(new DownloadProgress(0, totalBytes, "Downloading"));
+        progress?.Report(new DownloadProgress(0, totalBytes, "Downloading"));
 
         int read;
         while ((read = await src.ReadAsync(buffer, ct)) > 0)
         {
+            if (totalRead + read > MaxDownloadBytes) throw new InvalidOperationException("Release asset exceeds the download size limit.");
             await dst.WriteAsync(buffer.AsMemory(0, read), ct);
             totalRead += read;
-            if (totalRead - lastReported >= 65536 || (totalBytes.HasValue && totalRead >= totalBytes.Value))
+            if (progress is not null && (totalRead - lastReported >= 65536 || (totalBytes.HasValue && totalRead >= totalBytes.Value)))
             {
                 lastReported = totalRead;
                 progress.Report(new DownloadProgress(totalRead, totalBytes, "Downloading"));

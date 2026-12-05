@@ -75,18 +75,25 @@ public static class BrowserCookieReader
                 src.CopyTo(dst);
             }
 
-            using var conn = new SqliteConnection($"Data Source={tempDb};Mode=ReadOnly");
+            using var conn = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = tempDb,
+                Mode = SqliteOpenMode.ReadOnly,
+                Pooling = false
+            }.ToString());
             conn.Open();
 
             using var cmd = conn.CreateCommand();
             cmd.CommandText = """
                 SELECT value, encrypted_value
                 FROM cookies
-                WHERE host_key LIKE $host AND name = $name
+                WHERE (host_key = $host OR host_key = $dotHost) AND name = $name
                 ORDER BY last_access_utc DESC
                 LIMIT 1;
                 """;
-            cmd.Parameters.AddWithValue("$host", $"%{hostSuffix}");
+            string domain = hostSuffix.TrimStart('.');
+            cmd.Parameters.AddWithValue("$host", domain);
+            cmd.Parameters.AddWithValue("$dotHost", $".{domain}");
             cmd.Parameters.AddWithValue("$name", cookieName);
 
             using var reader = cmd.ExecuteReader();

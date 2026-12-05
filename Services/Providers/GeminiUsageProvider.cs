@@ -127,6 +127,7 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
             Id = Id,
             DisplayName = DisplayName,
             UsageSummary = "No Antigravity state or Gemini API key found",
+            SetupHint = "Start Antigravity or add a Gemini API key in Settings.",
             Status = ProviderStatus.NotConfigured
         };
     }
@@ -225,7 +226,7 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
 
                             string summary = string.Join(" · ", distinctBuckets.Select(q => $"{q.Label}: {q.Used:0}%"));
                             var bucketRecords = distinctBuckets
-                                .Select(q => new QuotaBucket(q.Label, q.Used))
+                                .Select(q => new QuotaBucket(q.Label, q.Used, q.Reset))
                                 .ToArray();
 
                             return new ProviderUsage

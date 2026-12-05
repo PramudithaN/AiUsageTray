@@ -114,9 +114,10 @@ credentials or session cookies to their respective provider APIs. The live
 Antigravity integration reads local daemon metadata and connects to the
 loopback service; it does not send its daemon token to a remote service.
 
-Settings, including optional keys, are saved in
-`%APPDATA%\AiUsageTray\settings.json`. Review the source and protect this file
-as you would other credential-bearing files.
+Preferences are saved in `%APPDATA%\AiUsageTray\settings.json`. Optional API
+keys are stored separately in a DPAPI-protected `secrets.bin` file scoped to
+the current Windows user. Older plaintext keys in `settings.json` are migrated
+to protected storage when the app loads them.
 
 ## Security & verification
 

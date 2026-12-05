@@ -44,6 +44,7 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
             Id = Id,
             DisplayName = DisplayName,
             UsageSummary = "No Codex session logs or ChatGPT cookie found",
+            SetupHint = "Sign in to ChatGPT or use Codex at least once so local rate-limit data is recorded.",
             Status = ProviderStatus.NotConfigured
         };
     }
@@ -63,6 +64,7 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
             string primaryLabel = "5h";
             string secondaryLabel = "7d";
             DateTimeOffset? resetsAt = null;
+            DateTimeOffset? secondaryReset = null;
 
             foreach (var line in ReadLinesShared(latestFile).AsEnumerable().Reverse())
             {
@@ -98,6 +100,8 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
                     {
                         secondaryLabel = FormatWindowLabel(swProp.GetInt32());
                     }
+                    if (s.TryGetProperty("resets_at", out var srProp) && srProp.ValueKind == JsonValueKind.Number)
+                        secondaryReset = DateTimeOffset.FromUnixTimeSeconds(srProp.GetInt64());
                 }
                 if (primaryPct.HasValue || secondaryPct.HasValue) break;
             }
@@ -105,8 +109,8 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
             if (primaryPct is null && secondaryPct is null) return null;
 
             var buckets = new List<QuotaBucket>();
-            if (primaryPct.HasValue) buckets.Add(new QuotaBucket(primaryLabel, primaryPct.Value));
-            if (secondaryPct.HasValue) buckets.Add(new QuotaBucket(secondaryLabel, secondaryPct.Value));
+            if (primaryPct.HasValue) buckets.Add(new QuotaBucket(primaryLabel, primaryPct.Value, resetsAt));
+            if (secondaryPct.HasValue) buckets.Add(new QuotaBucket(secondaryLabel, secondaryPct.Value, secondaryReset));
 
             double maxPct = Math.Max(primaryPct ?? 0, secondaryPct ?? 0);
             string summary = string.Join(" · ", buckets.Select(b => $"{b.Label}: {b.UsedPercentage:0}%"));
@@ -142,7 +146,11 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
     {
         var lines = new List<string>();
         using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        const int tailLimit = 1024 * 1024;
+        bool partialHead = fs.Length > tailLimit;
+        if (partialHead) fs.Seek(-tailLimit, SeekOrigin.End);
         using var reader = new StreamReader(fs);
+        if (partialHead) reader.ReadLine();
         while (reader.ReadLine() is { } line)
         {
             lines.Add(line);

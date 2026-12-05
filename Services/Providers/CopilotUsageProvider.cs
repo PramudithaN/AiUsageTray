@@ -33,6 +33,7 @@ public sealed partial class CopilotUsageProvider(HttpClient http) : IUsageProvid
                 Id = Id,
                 DisplayName = DisplayName,
                 UsageSummary = "No GitHub CLI token or PAT configured",
+                SetupHint = "Sign in with GitHub in Settings, or install and sign in with GitHub CLI.",
                 Status = ProviderStatus.NotConfigured
             };
         }

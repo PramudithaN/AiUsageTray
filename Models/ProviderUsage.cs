@@ -9,7 +9,21 @@ public enum ProviderStatus
     Error
 }
 
-public sealed record QuotaBucket(string Label, double UsedPercentage);
+public sealed record QuotaBucket(string Label, double UsedPercentage, DateTimeOffset? ResetsAt = null)
+{
+    public string ResetDisplay
+    {
+        get
+        {
+            if (ResetsAt is null) return string.Empty;
+            var diff = ResetsAt.Value - DateTimeOffset.Now;
+            if (diff <= TimeSpan.Zero) return "resets soon";
+            if (diff.TotalHours < 1) return $"resets in {Math.Max(1, (int)diff.TotalMinutes)}m";
+            if (diff.TotalDays < 1) return $"resets in {(int)diff.TotalHours}h {diff.Minutes}m";
+            return $"resets {ResetsAt.Value.LocalDateTime:MMM d}";
+        }
+    }
+}
 
 public sealed class ProviderUsage
 {
@@ -42,7 +56,8 @@ public sealed class ProviderUsage
                 double val = ShowRemaining
                     ? Math.Clamp(100.0 - b.UsedPercentage, 0, 100)
                     : Math.Clamp(b.UsedPercentage, 0, 100);
-                return ShowRemaining ? $"{b.Label}: {val:0}% left" : $"{b.Label}: {val:0}%";
+                string reset = string.IsNullOrWhiteSpace(b.ResetDisplay) ? string.Empty : $" ({b.ResetDisplay})";
+                return ShowRemaining ? $"{b.Label}: {val:0}% left{reset}" : $"{b.Label}: {val:0}%{reset}";
             }));
         }
     }
@@ -51,6 +66,14 @@ public sealed class ProviderUsage
     /// Secondary detail, e.g. source ("Local CLI", "Browser Cookie", "GitHub API").
     /// </summary>
     public string Source { get; init; } = string.Empty;
+    public string DetailTooltip => string.Join(" · ", new[]
+    {
+        string.IsNullOrWhiteSpace(Source) ? null : $"Source: {Source}",
+        $"Checked: {UpdatedAt.LocalDateTime:MMM d, HH:mm}",
+        ErrorMessage,
+        SetupHint
+    }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    public string? SetupHint { get; init; }
 
     public DateTimeOffset? ResetsAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; } = DateTimeOffset.Now;

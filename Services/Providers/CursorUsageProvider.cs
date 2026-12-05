@@ -28,6 +28,7 @@ public sealed class CursorUsageProvider(HttpClient http) : IUsageProvider
                 Id = Id,
                 DisplayName = DisplayName,
                 UsageSummary = "No Cursor quota session detected",
+                SetupHint = "Sign in to Cursor in Chrome or Edge and enable browser-cookie access in Settings.",
                 Status = ProviderStatus.NotConfigured
             };
         }

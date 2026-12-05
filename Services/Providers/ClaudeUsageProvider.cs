@@ -8,6 +8,8 @@ namespace AiUsageTray.Services.Providers;
 
 public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
 {
+    private static readonly object TokenCacheLock = new();
+    private static readonly Dictionary<string, (long Length, DateTime LastWriteUtc, long Tokens)> TokenCache = new(StringComparer.OrdinalIgnoreCase);
     public string Id => "claude";
     public string DisplayName => "Claude";
 
@@ -77,6 +79,7 @@ public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
             Id = Id,
             DisplayName = DisplayName,
             UsageSummary = "No Claude Code credentials or browser session found",
+            SetupHint = "Sign in to Claude in Chrome/Edge or run Claude Code to create local usage logs.",
             Status = ProviderStatus.NotConfigured
         };
     }
@@ -104,6 +107,11 @@ public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
             PlanName = "Claude Code / Pro",
             UsedPercentage = maxPct,
             UsageSummary = $"5h: {fiveHour?.ToString("0") ?? "--"}% · 7d: {sevenDay?.ToString("0") ?? "--"}%",
+            Buckets = new[]
+            {
+                fiveHour.HasValue ? new QuotaBucket("5h", fiveHour.Value, fiveReset) : null,
+                sevenDay.HasValue ? new QuotaBucket("7d", sevenDay.Value, sevenReset) : null
+            }.OfType<QuotaBucket>().ToArray(),
             Source = "OAuth Usage API",
             ResetsAt = reset,
             Status = GetStatus(maxPct)
@@ -145,6 +153,11 @@ public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
             PlanName = "Claude Web",
             UsedPercentage = maxPct,
             UsageSummary = $"5h: {fiveHour?.ToString("0") ?? "--"}% · 7d: {sevenDay?.ToString("0") ?? "--"}%",
+            Buckets = new[]
+            {
+                fiveHour.HasValue ? new QuotaBucket("5h", fiveHour.Value, fiveReset) : null,
+                sevenDay.HasValue ? new QuotaBucket("7d", sevenDay.Value, sevenReset) : null
+            }.OfType<QuotaBucket>().ToArray(),
             Source = "Browser Cookie",
             ResetsAt = reset,
             Status = GetStatus(maxPct)
@@ -176,6 +189,16 @@ public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
         foreach (var file in Directory.EnumerateFiles(projectsDir, "*.jsonl", SearchOption.AllDirectories))
         {
             if (File.GetLastWriteTimeUtc(file) < todayUtc) continue;
+            var info = new FileInfo(file);
+            lock (TokenCacheLock)
+            {
+                if (TokenCache.TryGetValue(file, out var cached) && cached.Length == info.Length && cached.LastWriteUtc == info.LastWriteTimeUtc)
+                {
+                    total += cached.Tokens;
+                    continue;
+                }
+            }
+            long fileTotal = 0;
             try
             {
                 foreach (var line in File.ReadLines(file))
@@ -185,12 +208,14 @@ public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
                     if (doc.RootElement.TryGetProperty("message", out var msg) &&
                         msg.TryGetProperty("usage", out var usage))
                     {
-                        if (usage.TryGetProperty("input_tokens", out var inp)) total += inp.GetInt64();
-                        if (usage.TryGetProperty("output_tokens", out var outp)) total += outp.GetInt64();
+                        if (usage.TryGetProperty("input_tokens", out var inp)) fileTotal += inp.GetInt64();
+                        if (usage.TryGetProperty("output_tokens", out var outp)) fileTotal += outp.GetInt64();
                     }
                 }
             }
             catch { }
+            lock (TokenCacheLock) TokenCache[file] = (info.Length, info.LastWriteTimeUtc, fileTotal);
+            total += fileTotal;
         }
         return total;
     }

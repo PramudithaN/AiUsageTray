@@ -369,15 +369,23 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0"
                                                    Text="{Binding SummaryDisplay}"
+                                                   ToolTip="{Binding DetailTooltip}"
                                                    Foreground="#8CFFFFFF"
                                                    FontSize="11"
                                                    TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding ResetDisplay}"
+                                                   ToolTip="{Binding DetailTooltip}"
                                                    Foreground="#8CFFFFFF"
                                                    FontSize="11"
                                                    Margin="8,0,0,0"/>
                                     </Grid>
+                                    <TextBlock Text="{Binding DetailTooltip}"
+                                               Foreground="#66FFFFFF"
+                                               FontSize="9"
+                                               Margin="0,4,0,0"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding DetailTooltip}"/>
                                 </StackPanel>
                             </Grid>
 
