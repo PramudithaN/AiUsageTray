@@ -9,7 +9,7 @@ public partial class UsageFlyoutWindow : Window
 {
     private const int DwmwaWindowCornerPreference = 33;
     private const int DwmwaBorderColor = 34;
-    private const int DwmwcpRound = 2;
+    private const int DwmwcpDoNotRound = 1;
     private const uint DwmwaColorNone = 0xFFFFFFFE;
 
     [DllImport("dwmapi.dll")]
@@ -29,7 +29,7 @@ public partial class UsageFlyoutWindow : Window
         {
             var hwnd = new WindowInteropHelper(this).Handle;
             if (hwnd == 0) return;
-            int cornerPref = DwmwcpRound;
+            int cornerPref = DwmwcpDoNotRound;
             uint borderNone = DwmwaColorNone;
             DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref cornerPref, sizeof(int));
             DwmSetWindowAttribute(hwnd, DwmwaBorderColor, ref borderNone, sizeof(uint));
