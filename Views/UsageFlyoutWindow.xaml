@@ -96,14 +96,11 @@
         </Style>
     </Window.Resources>
 
-    <Border Margin="10"
+    <Border Margin="0"
             CornerRadius="14"
             Background="#FA0B0C0F"
-            BorderBrush="#1FFFFFFF"
+            BorderBrush="#26FFFFFF"
             BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.6" Color="Black"/>
-        </Border.Effect>
 
         <StackPanel>
             <!-- Header: "AI usage" left, "Updated ..." + subtle actions right -->

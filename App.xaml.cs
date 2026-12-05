@@ -19,6 +19,7 @@ public partial class App : Application
     private PollingCoordinator? _coordinator;
     private FlyoutViewModel? _viewModel;
     private UsageFlyoutWindow? _flyout;
+    private SettingsWindow? _settingsWindow;
     private IReadOnlyList<ProviderUsage> _lastUsages = [];
     private string? _lastTopId;
     private double? _lastMaxPct;
@@ -165,14 +166,27 @@ public partial class App : Application
 
     private void OpenSettings()
     {
-        var win = new SettingsWindow(_settings);
-        win.SettingsSaved += updated =>
+        if (_settingsWindow is not null && _settingsWindow.IsLoaded)
+        {
+            if (_settingsWindow.WindowState == WindowState.Minimized)
+            {
+                _settingsWindow.WindowState = WindowState.Normal;
+            }
+            _settingsWindow.Activate();
+            _settingsWindow.Focus();
+            return;
+        }
+
+        _settingsWindow = new SettingsWindow(_settings);
+        _settingsWindow.SettingsSaved += updated =>
         {
             _settings = updated;
             ApplyDisplayMode();
             _ = _coordinator?.RefreshNowAsync();
         };
-        win.ShowDialog();
+        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow.Show();
+        _settingsWindow.Activate();
     }
 
     protected override void OnExit(ExitEventArgs e)
