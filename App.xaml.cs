@@ -7,6 +7,7 @@ using AiUsageTray.Services.Providers;
 using AiUsageTray.ViewModels;
 using AiUsageTray.Views;
 using H.NotifyIcon;
+using Microsoft.Toolkit.Uwp.Notifications;
 
 namespace AiUsageTray;
 
@@ -24,6 +25,7 @@ public partial class App : Application
     private string? _lastTopId;
     private double? _lastMaxPct;
     private AppSettings _settings = new();
+    private UpdateInfo? _pendingUpdate;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -72,6 +74,37 @@ public partial class App : Application
         _coordinator = new PollingCoordinator(providers, () => _settings);
         _coordinator.UsagesUpdated += OnUsagesUpdated;
         _coordinator.Start();
+
+        _ = CheckForUpdatesInBackgroundAsync();
+    }
+
+    private async Task CheckForUpdatesInBackgroundAsync()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5));
+            if (_httpClient is null) return;
+
+            var result = await UpdateService.CheckForUpdateAsync(_httpClient);
+            if (result.AvailableUpdate is not { } update) return;
+
+            _pendingUpdate = update;
+            try
+            {
+                new ToastContentBuilder()
+                    .AddText($"AI Usage Tray {update.Tag} is available")
+                    .AddText("Open Settings → About to download and install the update.")
+                    .Show();
+            }
+            catch
+            {
+                // Ignore toast failures on systems with notifications disabled
+            }
+        }
+        catch
+        {
+            // Background update check is best-effort
+        }
     }
 
     private void OnUsagesUpdated(IReadOnlyList<ProviderUsage> usages)
@@ -175,7 +208,7 @@ public partial class App : Application
             return;
         }
 
-        _settingsWindow = new SettingsWindow(_settings);
+        _settingsWindow = new SettingsWindow(_settings, _pendingUpdate);
         _settingsWindow.SettingsSaved += updated =>
         {
             _settings = updated;

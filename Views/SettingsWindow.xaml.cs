@@ -15,12 +15,12 @@ public partial class SettingsWindow : FluentWindow
 {
     private const string RepoUrl = "https://github.com/PramudithaN/AiUsageTray";
     private const string SponsorUrl = "https://github.com/sponsors/PramudithaN";
-    private const string LatestReleaseApiUrl = "https://api.github.com/repos/PramudithaN/AiUsageTray/releases/latest";
 
     private readonly AppSettings _settings;
+    private UpdateInfo? _availableUpdate;
     public event Action<AppSettings>? SettingsSaved;
 
-    public SettingsWindow(AppSettings settings)
+    public SettingsWindow(AppSettings settings, UpdateInfo? pendingUpdate = null)
     {
         InitializeComponent();
         ApplicationThemeManager.ApplySystemTheme();
@@ -28,6 +28,11 @@ public partial class SettingsWindow : FluentWindow
 
         var ver = Assembly.GetExecutingAssembly().GetName().Version;
         VersionText.Text = ver is not null ? $"Release v{ver.Major}.{ver.Minor}.{ver.Build}" : "Release v1.0.0";
+
+        if (pendingUpdate is not null)
+        {
+            ShowAvailableUpdate(pendingUpdate);
+        }
 
         BarStyleRadio.IsChecked = settings.ShowTaskbarPill;
         RingStyleRadio.IsChecked = !settings.ShowTaskbarPill;
@@ -101,51 +106,81 @@ public partial class SettingsWindow : FluentWindow
 
     private void OpenSponsor_Click(object sender, RoutedEventArgs e) => OpenUrl(SponsorUrl);
 
+    private void ShowAvailableUpdate(UpdateInfo update)
+    {
+        _availableUpdate = update;
+        UpdateStatusText.Text = $"New release {update.Tag} is available.";
+        UpdateStatusText.Visibility = Visibility.Visible;
+        if (!string.IsNullOrWhiteSpace(update.AssetUrl) && !string.IsNullOrWhiteSpace(update.ChecksumsUrl))
+        {
+            InstallUpdateBtn.Content = $"Install {update.Tag}";
+            InstallUpdateBtn.Visibility = Visibility.Visible;
+        }
+    }
+
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
     {
         CheckUpdatesBtn.IsEnabled = false;
+        InstallUpdateBtn.Visibility = Visibility.Collapsed;
         UpdateStatusText.Text = "Checking GitHub releases...";
         UpdateStatusText.Visibility = Visibility.Visible;
 
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("AiUsageTray/1.0");
-            using var resp = await client.GetAsync(LatestReleaseApiUrl);
+            var result = await UpdateService.CheckForUpdateAsync(client);
 
-            if (!resp.IsSuccessStatusCode)
+            if (!result.IsSuccess)
             {
-                UpdateStatusText.Text = resp.StatusCode == System.Net.HttpStatusCode.NotFound
+                UpdateStatusText.Text = result.HasNoReleases
                     ? "No releases published yet. You are on the latest build."
-                    : $"Could not check updates (HTTP {(int)resp.StatusCode}).";
+                    : result.ErrorMessage is { Length: > 0 } msg && msg.StartsWith("HTTP ", StringComparison.Ordinal)
+                        ? $"Could not check updates ({msg})."
+                        : "Unable to reach GitHub. Check your connection.";
                 return;
             }
 
-            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-            string? tag = doc.RootElement.TryGetProperty("tag_name", out var t) ? t.GetString() : null;
-            string? htmlUrl = doc.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() : RepoUrl;
-
-            var currentVer = Assembly.GetExecutingAssembly().GetName().Version;
-            if (!string.IsNullOrWhiteSpace(tag) &&
-                Version.TryParse(tag.TrimStart('v', 'V'), out var latestVer) &&
-                currentVer is not null &&
-                latestVer > currentVer)
+            if (result.AvailableUpdate is { } update)
             {
-                UpdateStatusText.Text = $"New release {tag} available — opening browser...";
-                OpenUrl(htmlUrl ?? RepoUrl);
+                ShowAvailableUpdate(update);
+                if (InstallUpdateBtn.Visibility != Visibility.Visible)
+                {
+                    UpdateStatusText.Text = $"New release {update.Tag} available — opening browser...";
+                    OpenUrl(update.ReleaseUrl);
+                }
             }
             else
             {
                 UpdateStatusText.Text = $"You're up to date ({VersionText.Text}).";
             }
         }
-        catch
-        {
-            UpdateStatusText.Text = "Unable to reach GitHub. Check your connection.";
-        }
         finally
         {
             CheckUpdatesBtn.IsEnabled = true;
+        }
+    }
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_availableUpdate is null) return;
+
+        CheckUpdatesBtn.IsEnabled = false;
+        InstallUpdateBtn.IsEnabled = false;
+        UpdateStatusText.Text = $"Downloading and verifying {_availableUpdate.Tag}...";
+        UpdateStatusText.Visibility = Visibility.Visible;
+
+        try
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
+            await UpdateService.DownloadAndInstallAsync(client, _availableUpdate);
+            UpdateStatusText.Text = "Restarting to apply update...";
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText.Text = $"Update failed: {ex.Message}";
+            CheckUpdatesBtn.IsEnabled = true;
+            InstallUpdateBtn.IsEnabled = true;
         }
     }
 
