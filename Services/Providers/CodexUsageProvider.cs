@@ -60,40 +60,64 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
 
             double? primaryPct = null;
             double? secondaryPct = null;
+            string primaryLabel = "5h";
+            string secondaryLabel = "7d";
             DateTimeOffset? resetsAt = null;
 
-            foreach (var line in File.ReadLines(latestFile).Reverse())
+            foreach (var line in ReadLinesShared(latestFile).AsEnumerable().Reverse())
             {
-                if (!line.Contains("rate_limits")) continue;
+                if (!line.Contains("rate_limits", StringComparison.Ordinal)) continue;
                 using var doc = JsonDocument.Parse(line);
-                if (!doc.RootElement.TryGetProperty("payload", out var payload)) continue;
-                if (!payload.TryGetProperty("rate_limits", out var rl)) continue;
+                if (!doc.RootElement.TryGetProperty("payload", out var payload) ||
+                    payload.ValueKind != JsonValueKind.Object) continue;
+                if (!payload.TryGetProperty("rate_limits", out var rl) ||
+                    rl.ValueKind != JsonValueKind.Object) continue;
 
-                if (rl.TryGetProperty("primary", out var p) && p.TryGetProperty("used_percent", out var pPct))
+                if (rl.TryGetProperty("primary", out var p) &&
+                    p.ValueKind == JsonValueKind.Object &&
+                    p.TryGetProperty("used_percent", out var pPct) &&
+                    pPct.ValueKind == JsonValueKind.Number)
                 {
                     primaryPct = pPct.GetDouble();
-                    if (p.TryGetProperty("resets_at", out var rProp) && rProp.TryGetInt64(out long unix))
+                    if (p.TryGetProperty("window_minutes", out var wProp) && wProp.ValueKind == JsonValueKind.Number)
                     {
-                        resetsAt = DateTimeOffset.FromUnixTimeSeconds(unix);
+                        primaryLabel = FormatWindowLabel(wProp.GetInt32());
+                    }
+                    if (p.TryGetProperty("resets_at", out var rProp) && rProp.ValueKind == JsonValueKind.Number)
+                    {
+                        resetsAt = DateTimeOffset.FromUnixTimeSeconds(rProp.GetInt64());
                     }
                 }
-                if (rl.TryGetProperty("secondary", out var s) && s.TryGetProperty("used_percent", out var sPct))
+                if (rl.TryGetProperty("secondary", out var s) &&
+                    s.ValueKind == JsonValueKind.Object &&
+                    s.TryGetProperty("used_percent", out var sPct) &&
+                    sPct.ValueKind == JsonValueKind.Number)
                 {
                     secondaryPct = sPct.GetDouble();
+                    if (s.TryGetProperty("window_minutes", out var swProp) && swProp.ValueKind == JsonValueKind.Number)
+                    {
+                        secondaryLabel = FormatWindowLabel(swProp.GetInt32());
+                    }
                 }
-                break;
+                if (primaryPct.HasValue || secondaryPct.HasValue) break;
             }
 
             if (primaryPct is null && secondaryPct is null) return null;
 
+            var buckets = new List<QuotaBucket>();
+            if (primaryPct.HasValue) buckets.Add(new QuotaBucket(primaryLabel, primaryPct.Value));
+            if (secondaryPct.HasValue) buckets.Add(new QuotaBucket(secondaryLabel, secondaryPct.Value));
+
             double maxPct = Math.Max(primaryPct ?? 0, secondaryPct ?? 0);
+            string summary = string.Join(" · ", buckets.Select(b => $"{b.Label}: {b.UsedPercentage:0}%"));
             return new ProviderUsage
             {
                 Id = Id,
                 DisplayName = DisplayName,
-                PlanName = "Codex CLI",
+                PlanName = "Codex",
                 UsedPercentage = maxPct,
-                UsageSummary = $"5h: {primaryPct?.ToString("0") ?? "--"}% · 7d: {secondaryPct?.ToString("0") ?? "--"}%",
+                Buckets = buckets,
+                UsageSummary = summary,
                 Source = "Codex Local Logs",
                 ResetsAt = resetsAt,
                 Status = maxPct >= 95 ? ProviderStatus.Critical
@@ -105,6 +129,25 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
         {
             return null;
         }
+    }
+
+    private static string FormatWindowLabel(int minutes) => minutes switch
+    {
+        <= 360 => $"{Math.Max(1, minutes / 60)}h",
+        <= 10080 => $"{Math.Max(1, minutes / 1440)}d",
+        _ => "30d"
+    };
+
+    private static List<string> ReadLinesShared(string path)
+    {
+        var lines = new List<string>();
+        using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(fs);
+        while (reader.ReadLine() is { } line)
+        {
+            lines.Add(line);
+        }
+        return lines;
     }
 
     private async Task<ProviderUsage?> TryFetchChatGptAccountCheckAsync(string sessionToken, CancellationToken ct)
