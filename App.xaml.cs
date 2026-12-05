@@ -14,12 +14,12 @@ public partial class App : Application
 {
     private Mutex? _singleInstanceMutex;
     private TaskbarIcon? _trayIcon;
+    private TaskbarIcon? _percentTrayIcon;
     private HttpClient? _httpClient;
     private HttpClient? _antigravityHttpClient;
     private PollingCoordinator? _coordinator;
     private FlyoutViewModel? _viewModel;
     private UsageFlyoutWindow? _flyout;
-    private TaskbarPillWindow? _pill;
     private AppSettings _settings = new();
 
     protected override void OnStartup(StartupEventArgs e)
@@ -67,17 +67,15 @@ public partial class App : Application
         _trayIcon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
         _trayIcon.ForceCreate();
 
-        _pill = new TaskbarPillWindow
+        _percentTrayIcon = new TaskbarIcon
         {
+            ToolTipText = "AI Usage Monitor (loading...)",
+            Icon = TrayIconRenderer.CreatePercentIcon(null),
             ContextMenu = BuildContextMenu()
         };
-        _pill.PillClicked += ToggleFlyout;
-        _pill.PillMoved += (left, top) =>
-        {
-            _settings.PillLeft = left;
-            _settings.PillTop = top;
-            _settings.Save();
-        };
+        _percentTrayIcon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
+        _percentTrayIcon.ForceCreate();
+
         ApplyDisplayMode();
 
         _coordinator = new PollingCoordinator(providers, () => _settings);
@@ -104,36 +102,35 @@ public partial class App : Application
             double? maxPct = topProvider?.UsedPercentage;
             string? topId = topProvider?.Id;
 
-            _pill?.UpdateDisplay(topId, topProvider?.DisplayName, maxPct);
+            var activeUsages = usages.Where(u => u.Status != ProviderStatus.NotConfigured).ToList();
+            string tooltip = activeUsages.Count > 0
+                ? string.Join(Environment.NewLine, activeUsages.Select(u => $"{u.DisplayName}: {u.PercentageDisplay} ({u.UsageSummary})"))
+                : "AI Usage Monitor: No AI tools detected";
+            // Windows NotifyIcon tooltip max length is 127 chars
+            string clippedTooltip = tooltip.Length > 127 ? tooltip[..124] + "..." : tooltip;
 
             if (_trayIcon is not null)
             {
                 _trayIcon.Icon = TrayIconRenderer.CreateRingIcon(topId, maxPct);
-                var activeUsages = usages.Where(u => u.Status != ProviderStatus.NotConfigured).ToList();
-                string tooltip = activeUsages.Count > 0
-                    ? string.Join(Environment.NewLine, activeUsages.Select(u => $"{u.DisplayName}: {u.PercentageDisplay} ({u.UsageSummary})"))
-                    : "AI Usage Monitor: No AI tools detected";
-                // Windows NotifyIcon tooltip max length is 127 chars
-                _trayIcon.ToolTipText = tooltip.Length > 127 ? tooltip[..124] + "..." : tooltip;
+                _trayIcon.ToolTipText = clippedTooltip;
+            }
+
+            if (_percentTrayIcon is not null)
+            {
+                _percentTrayIcon.Icon = TrayIconRenderer.CreatePercentIcon(maxPct);
+                _percentTrayIcon.ToolTipText = clippedTooltip;
             }
         });
     }
 
     private void ApplyDisplayMode()
     {
-        if (_settings.ShowTaskbarPill)
+        if (_trayIcon is not null) _trayIcon.Visibility = Visibility.Visible;
+        if (_percentTrayIcon is not null)
         {
-            if (_trayIcon is not null) _trayIcon.Visibility = Visibility.Collapsed;
-            if (_pill is not null)
-            {
-                _pill.Show();
-                _pill.PositionOnTaskbar(_settings.PillLeft, _settings.PillTop);
-            }
-        }
-        else
-        {
-            _pill?.Hide();
-            if (_trayIcon is not null) _trayIcon.Visibility = Visibility.Visible;
+            _percentTrayIcon.Visibility = _settings.ShowTaskbarPill
+                ? Visibility.Visible
+                : Visibility.Collapsed;
         }
     }
 
@@ -185,7 +182,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _coordinator?.Dispose();
-        _pill?.Close();
+        _percentTrayIcon?.Dispose();
         _trayIcon?.Dispose();
         TrayIconRenderer.DisposeLastHandle();
         _httpClient?.Dispose();

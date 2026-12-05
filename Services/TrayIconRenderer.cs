@@ -11,6 +11,55 @@ public static partial class TrayIconRenderer
     private static partial bool DestroyIcon(nint hIcon);
 
     private static nint _lastIconHandle;
+    private static nint _lastPercentIconHandle;
+
+    public static Icon CreatePercentIcon(double? maxUsagePercent, int size = 64)
+    {
+        using var bitmap = new Bitmap(size, size);
+        using var g = Graphics.FromImage(bitmap);
+
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.Clear(Color.Transparent);
+
+        string text = maxUsagePercent.HasValue
+            ? $"{Math.Clamp(Math.Round(maxUsagePercent.Value), 0, 100):0}%"
+            : "--";
+
+        float fontSize = text.Length >= 4 ? size * 0.34f : size * 0.40f;
+        using var font = new Font("Segoe UI", fontSize, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var sf = new StringFormat
+        {
+            Alignment = StringAlignment.Center,
+            LineAlignment = StringAlignment.Center
+        };
+
+        // Subtle dark shadow for legibility on light or dark taskbars
+        using (var shadowBrush = new SolidBrush(Color.FromArgb(160, 0, 0, 0)))
+        {
+            g.DrawString(text, font, shadowBrush, new RectangleF(1, 2, size, size), sf);
+        }
+
+        Color textColor = maxUsagePercent switch
+        {
+            >= 95 => Color.FromArgb(255, 252, 165, 165),
+            >= 80 => Color.FromArgb(255, 253, 224, 71),
+            _ => Color.White
+        };
+        using (var textBrush = new SolidBrush(textColor))
+        {
+            g.DrawString(text, font, textBrush, new RectangleF(0, 0, size, size), sf);
+        }
+
+        nint hIcon = bitmap.GetHicon();
+        if (_lastPercentIconHandle != 0)
+        {
+            DestroyIcon(_lastPercentIconHandle);
+        }
+        _lastPercentIconHandle = hIcon;
+
+        return Icon.FromHandle(hIcon);
+    }
 
     public static Icon CreateRingIcon(string? providerId, double? maxUsagePercent, int size = 64)
     {
@@ -156,6 +205,11 @@ public static partial class TrayIconRenderer
         {
             DestroyIcon(_lastIconHandle);
             _lastIconHandle = 0;
+        }
+        if (_lastPercentIconHandle != 0)
+        {
+            DestroyIcon(_lastPercentIconHandle);
+            _lastPercentIconHandle = 0;
         }
     }
 }
