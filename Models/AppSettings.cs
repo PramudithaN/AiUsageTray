@@ -13,8 +13,6 @@ public sealed class AppSettings
     public bool UseBrowserCookies { get; set; } = true;
     public bool ShowTaskbarPill { get; set; } = true;
     public bool ShowRemainingPercentage { get; set; } = false;
-    public double? PillLeft { get; set; }
-    public double? PillTop { get; set; }
 
     public bool EnableClaude { get; set; } = true;
     public bool EnableCopilot { get; set; } = true;

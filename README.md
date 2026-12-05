@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Assets/logo-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="Assets/logo.png">
-  <img alt="AI-USAGE Logo" src="Assets/logo.png" width="320">
+  <source media="(prefers-color-scheme: dark)" srcset="Assets/logo-dark.avif">
+  <source media="(prefers-color-scheme: light)" srcset="Assets/logo.avif">
+  <img alt="AI-USAGE Logo" src="Assets/logo.avif" width="320">
 </picture>
 
 # AiUsageTray
@@ -19,7 +19,7 @@ without keeping their dashboards open.
 
 </div>
 
-![Illustration of the AiUsageTray flyout with example quota values](docs/images/usage-preview.png)
+![Illustration of the AiUsageTray flyout with example quota values](docs/images/usage-preview.avif)
 
 *Illustration with example values; available rows and metrics depend on your accounts and local data.*
 

@@ -120,7 +120,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="pack://application:,,,/Assets/app-icon.png"
+                    <Image Source="pack://application:,,,/Assets/app-icon.ico"
                            Width="15" Height="15"
                            RenderOptions.BitmapScalingMode="HighQuality"
                            Margin="0,0,8,0"

@@ -21,9 +21,6 @@
 
   <ItemGroup>
     <Resource Include="Assets\app-icon.ico" />
-    <Resource Include="Assets\app-icon.png" />
-    <Resource Include="Assets\logo.png" />
-    <Resource Include="Assets\logo-dark.png" />
   </ItemGroup>
 
   <ItemGroup>
