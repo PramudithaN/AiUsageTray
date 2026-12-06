@@ -88,7 +88,15 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-binaries
-          path: dist/*
+          path: |
+            dist/AiUsageTray-*
+            dist/SHA256SUMS.txt
+
+      - name: Upload Microsoft Store MSIX bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: msix-bundle
+          path: dist/msix/*.msixbundle
 
   build-macos:
     runs-on: macos-latest

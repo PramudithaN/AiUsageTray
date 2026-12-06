@@ -85,11 +85,11 @@ foreach ($rid in $Rids) {
     $msixPath = Join-Path $bundleDir "AiUsageTray-$rid.msix"
     & $makeAppx pack /d $stageDir /p $msixPath /o
     if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed for $rid" }
-
-    Copy-Item $msixPath (Join-Path $distDir "AiUsageTray-$rid.msix") -Force
 }
 
-$bundlePath = Join-Path $distDir "AiUsageTray-$Version.msixbundle"
+$msixOutDir = Join-Path $distDir "msix"
+New-Item -ItemType Directory -Force -Path $msixOutDir | Out-Null
+$bundlePath = Join-Path $msixOutDir "AiUsageTray-$Version.msixbundle"
 & $makeAppx bundle /d $bundleDir /p $bundlePath /o
 if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed" }
 
