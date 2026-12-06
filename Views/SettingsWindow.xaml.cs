@@ -33,7 +33,14 @@ public partial class SettingsWindow : FluentWindow
         var ver = Assembly.GetExecutingAssembly().GetName().Version;
         VersionText.Text = ver is not null ? $"Release v{ver.Major}.{ver.Minor}.{ver.Build}" : "Release v1.0.0";
 
-        if (pendingUpdate is not null)
+        if (UpdateService.IsPackagedApp)
+        {
+            CheckUpdatesBtn.Visibility = Visibility.Collapsed;
+            InstallUpdateBtn.Visibility = Visibility.Collapsed;
+            UpdateStatusText.Text = "Updates are managed by the Microsoft Store.";
+            UpdateStatusText.Visibility = Visibility.Visible;
+        }
+        else if (pendingUpdate is not null)
         {
             ShowAvailableUpdate(pendingUpdate);
         }
@@ -225,6 +232,8 @@ public partial class SettingsWindow : FluentWindow
 
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
     {
+        if (UpdateService.IsPackagedApp) return;
+
         CheckUpdatesBtn.IsEnabled = false;
         InstallUpdateBtn.Visibility = Visibility.Collapsed;
         UpdateStatusText.Text = "Checking GitHub releases...";

@@ -31,6 +31,26 @@ public static class UpdateService
 {
     private const string LatestReleaseApiUrl = "https://api.github.com/repos/PramudithaN/AiUsageTray/releases/latest";
     private const long MaxDownloadBytes = 350L * 1024 * 1024;
+    private const int ErrorInsufficientBuffer = 122;
+
+    public static bool IsPackagedApp { get; } = DetectPackagedApp();
+
+    private static bool DetectPackagedApp()
+    {
+        try
+        {
+            uint length = 0;
+            int result = GetCurrentPackageFullName(ref length, null);
+            return result == 0 || result == ErrorInsufficientBuffer;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, char[]? packageFullName);
 
     public static Version CurrentVersion
     {
@@ -124,6 +144,8 @@ public static class UpdateService
         IProgress<DownloadProgress>? progress = null,
         CancellationToken ct = default)
     {
+        if (IsPackagedApp)
+            throw new InvalidOperationException("Updates are managed by the Microsoft Store.");
         if (string.IsNullOrWhiteSpace(update.AssetUrl) ||
             string.IsNullOrWhiteSpace(update.AssetName) ||
             string.IsNullOrWhiteSpace(update.ChecksumsUrl))

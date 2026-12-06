@@ -91,6 +91,8 @@ public partial class App : Application
 
     private async Task CheckForUpdatesInBackgroundAsync()
     {
+        if (UpdateService.IsPackagedApp) return;
+
         try
         {
             await Task.Delay(TimeSpan.FromSeconds(5));
