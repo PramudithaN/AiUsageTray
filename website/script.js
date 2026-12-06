@@ -138,5 +138,35 @@
     simRefreshBtn.classList.add('is-spinning');
   });
 
+  function applyOSPrimaryButton() {
+    const platform = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+    const ua = (navigator.userAgent || '').toLowerCase();
+    const isMac = platform.includes('mac') || ua.includes('mac os') || ua.includes('macintosh');
+    if (!isMac) return;
+
+    const heroRow = document.getElementById('heroCtaRow');
+    const heroWin = document.getElementById('heroDownloadWin');
+    const heroMac = document.getElementById('heroDownloadMac');
+    if (heroRow && heroWin && heroMac) {
+      heroRow.prepend(heroMac);
+      heroMac.classList.remove('btn-secondary');
+      heroMac.classList.add('btn-primary');
+      heroWin.classList.remove('btn-primary');
+      heroWin.classList.add('btn-secondary');
+    }
+
+    const footerActions = document.getElementById('footerCtaActions');
+    const footerWin = document.getElementById('footerDownloadWin');
+    const footerMac = document.getElementById('footerDownloadMac');
+    if (footerActions && footerWin && footerMac) {
+      footerActions.prepend(footerMac);
+      footerMac.classList.remove('btn-outline-dark');
+      footerMac.classList.add('btn-crimson');
+      footerWin.classList.remove('btn-crimson');
+      footerWin.classList.add('btn-outline-dark');
+    }
+  }
+
+  applyOSPrimaryButton();
   render();
 })();
