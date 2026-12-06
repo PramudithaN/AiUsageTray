@@ -1,0 +1,81 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AiUsageTray.ViewModels"
+        xmlns:models="using:AiUsageTray.Models"
+        x:Class="AiUsageTray.Mac.Views.UsageFlyoutWindow"
+        x:DataType="vm:FlyoutViewModel"
+        Title="AI Usage Tray"
+        Width="370"
+        MaxHeight="540"
+        SizeToContent="Height"
+        CanResize="False"
+        SystemDecorations="BorderOnly"
+        Topmost="True"
+        Background="#141820"
+        CornerRadius="12"
+        ShowInTaskbar="False">
+
+  <Border Padding="14" CornerRadius="12" BorderBrush="#262D3A" BorderThickness="1" Background="#141820">
+    <StackPanel Spacing="10">
+      <!-- Header -->
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+          <TextBlock Text="AI Usage Tray" FontSize="15" FontWeight="SemiBold" Foreground="#F1F5F9" />
+          <TextBlock Text="{Binding LastUpdatedText}" FontSize="11" Foreground="#94A3B8" />
+        </StackPanel>
+
+        <Button Grid.Column="1" Content="↻" ToolTip.Tip="Refresh Now"
+                Click="RefreshButton_Click"
+                Margin="0,0,6,0" Padding="8,4" FontSize="14"
+                Background="#1E2532" Foreground="#E2E8F0" CornerRadius="6" />
+
+        <Button Grid.Column="2" Content="⚙" ToolTip.Tip="Settings"
+                Click="SettingsButton_Click"
+                Padding="8,4" FontSize="14"
+                Background="#1E2532" Foreground="#E2E8F0" CornerRadius="6" />
+      </Grid>
+
+      <!-- Empty state -->
+      <Border IsVisible="{Binding HasNoProviders}"
+              Background="#1B212E" CornerRadius="8" Padding="14">
+        <TextBlock Text="No configured providers found. Open Settings to add a token or enable browser cookie access."
+                   TextWrapping="Wrap" FontSize="12" Foreground="#94A3B8" />
+      </Border>
+
+      <!-- Provider list -->
+      <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Providers}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="models:ProviderUsage">
+              <Border Background="#1B212E" BorderBrush="#262E3D" BorderThickness="1"
+                      CornerRadius="8" Padding="10" Margin="0,0,0,8"
+                      ToolTip.Tip="{Binding DetailTooltip}">
+                <StackPanel Spacing="5">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Grid.Column="0">
+                      <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13" Foreground="#F8FAFC" />
+                      <TextBlock Text="{Binding PlanName}" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding PercentageDisplay}"
+                               FontWeight="Bold" FontSize="13" Foreground="#38BDF8" />
+                  </Grid>
+
+                  <ProgressBar Minimum="0" Maximum="100" Value="{Binding BarValue}"
+                               Height="6" CornerRadius="3"
+                               Foreground="#38BDF8" Background="#283142" />
+
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding SummaryDisplay}"
+                               FontSize="11" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{Binding ResetDisplay}"
+                               FontSize="11" Foreground="#64748B" Margin="8,0,0,0" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+  </Border>
+</Window>

@@ -1,0 +1,75 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AiUsageTray.Mac.Views.SettingsWindow"
+        Title="AI Usage Tray Settings"
+        Width="460"
+        Height="620"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#141820">
+
+  <Grid RowDefinitions="*,Auto" Margin="18">
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="14" Margin="0,0,8,0">
+        <TextBlock Text="Providers" FontSize="15" FontWeight="SemiBold" Foreground="#F1F5F9" />
+        <StackPanel Spacing="6">
+          <CheckBox x:Name="ClaudeCheck" Content="Claude (Claude Code / claude.ai)" />
+          <CheckBox x:Name="CopilotCheck" Content="GitHub Copilot" />
+          <CheckBox x:Name="CursorCheck" Content="Cursor" />
+          <CheckBox x:Name="CodexCheck" Content="Codex / ChatGPT" />
+          <CheckBox x:Name="GeminiCheck" Content="Antigravity / Gemini" />
+        </StackPanel>
+
+        <TextBlock Text="Behavior" FontSize="15" FontWeight="SemiBold" Foreground="#F1F5F9" Margin="0,4,0,0" />
+        <StackPanel Spacing="8">
+          <CheckBox x:Name="BrowserCookiesCheck" Content="Read Chromium browser cookies (Chrome, Edge, Brave, Arc)" />
+          <CheckBox x:Name="ToastAlertsCheck" Content="Enable macOS quota notifications" />
+          <CheckBox x:Name="RemainingCheck" Content="Show remaining percentage instead of used" />
+          <CheckBox x:Name="StartupCheck" Content="Launch at login (LaunchAgent)" />
+
+          <Grid ColumnDefinitions="*,120" Margin="0,4,0,0">
+            <TextBlock Grid.Column="0" Text="Poll interval (minutes)" VerticalAlignment="Center" Foreground="#CBD5E1" />
+            <NumericUpDown Grid.Column="1" x:Name="PollIntervalBox" Minimum="1" Maximum="60" Value="5" />
+          </Grid>
+          <Grid ColumnDefinitions="*,120">
+            <TextBlock Grid.Column="0" Text="Warning threshold (%)" VerticalAlignment="Center" Foreground="#CBD5E1" />
+            <NumericUpDown Grid.Column="1" x:Name="WarningThresholdBox" Minimum="10" Maximum="99" Value="80" />
+          </Grid>
+          <Grid ColumnDefinitions="*,120">
+            <TextBlock Grid.Column="0" Text="Critical threshold (%)" VerticalAlignment="Center" Foreground="#CBD5E1" />
+            <NumericUpDown Grid.Column="1" x:Name="CriticalThresholdBox" Minimum="10" Maximum="100" Value="95" />
+          </Grid>
+        </StackPanel>
+
+        <TextBlock Text="Tokens &amp; Manual Session Fallbacks (Keychain)" FontSize="15" FontWeight="SemiBold" Foreground="#F1F5F9" Margin="0,4,0,0" />
+        <StackPanel Spacing="8">
+          <StackPanel Spacing="3">
+            <TextBlock Text="GitHub PAT (optional for Copilot)" FontSize="12" Foreground="#94A3B8" />
+            <TextBox x:Name="GitHubPatBox" PasswordChar="•" Watermark="ghp_..." />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock Text="Gemini API Key (optional)" FontSize="12" Foreground="#94A3B8" />
+            <TextBox x:Name="GeminiKeyBox" PasswordChar="•" Watermark="AIza..." />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock Text="Cursor WorkosCursorSessionToken (optional)" FontSize="12" Foreground="#94A3B8" />
+            <TextBox x:Name="CursorTokenBox" PasswordChar="•" Watermark="Paste cookie value if not using Chromium" />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock Text="Claude sessionKey (optional)" FontSize="12" Foreground="#94A3B8" />
+            <TextBox x:Name="ClaudeSessionBox" PasswordChar="•" Watermark="sk-ant-sid01-..." />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock Text="ChatGPT __Secure-next-auth.session-token (optional)" FontSize="12" Foreground="#94A3B8" />
+            <TextBox x:Name="ChatGptSessionBox" PasswordChar="•" Watermark="Paste session token if not using Codex CLI" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,14,0,0">
+      <Button Content="Cancel" Click="Cancel_Click" Padding="16,8" />
+      <Button Content="Save" Click="Save_Click" Padding="18,8" Background="#2563EB" Foreground="White" />
+    </StackPanel>
+  </Grid>
+</Window>

@@ -6,6 +6,12 @@ using Microsoft.Data.Sqlite;
 
 namespace AiUsageTray.Services;
 
+public sealed class WindowsBrowserCookieReader : IBrowserCookieReader
+{
+    public string? GetCookieValue(string hostSuffix, string cookieName) =>
+        BrowserCookieReader.GetCookieValue(hostSuffix, cookieName);
+}
+
 /// <summary>
 /// Best-effort Chromium cookie reader for Chrome &amp; Edge on Windows.
 /// Uses DPAPI to unwrap Local State's AES key and AES-GCM for v10/v11 cookies.

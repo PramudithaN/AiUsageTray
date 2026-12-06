@@ -4,8 +4,9 @@ using AiUsageTray.Models;
 
 namespace AiUsageTray.Services.Providers;
 
-public sealed class CursorUsageProvider(HttpClient http) : IUsageProvider
+public sealed class CursorUsageProvider(HttpClient http, IBrowserCookieReader? cookieReader = null) : IUsageProvider
 {
+    private readonly IBrowserCookieReader _cookieReader = cookieReader ?? NullBrowserCookieReader.Instance;
     public string Id => "cursor";
     public string DisplayName => "Cursor";
 
@@ -16,10 +17,12 @@ public sealed class CursorUsageProvider(HttpClient http) : IUsageProvider
             return new ProviderUsage { Id = Id, DisplayName = DisplayName, UsageSummary = "Disabled" };
         }
 
-        string? sessionToken = settings.UseBrowserCookies
-            ? BrowserCookieReader.GetCookieValue("cursor.com", "WorkosCursorSessionToken")
-            : null;
-        string source = "Browser Cookie";
+        string? sessionToken = !string.IsNullOrWhiteSpace(settings.CursorSessionToken)
+            ? settings.CursorSessionToken.Trim()
+            : settings.UseBrowserCookies
+                ? _cookieReader.GetCookieValue("cursor.com", "WorkosCursorSessionToken")
+                : null;
+        string source = !string.IsNullOrWhiteSpace(settings.CursorSessionToken) ? "Manual Token" : "Browser Cookie";
 
         if (string.IsNullOrWhiteSpace(sessionToken))
         {

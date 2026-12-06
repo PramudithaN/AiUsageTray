@@ -6,8 +6,9 @@ using AiUsageTray.Models;
 
 namespace AiUsageTray.Services.Providers;
 
-public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
+public sealed class CodexUsageProvider(HttpClient http, IBrowserCookieReader? cookieReader = null) : IUsageProvider
 {
+    private readonly IBrowserCookieReader _cookieReader = cookieReader ?? NullBrowserCookieReader.Instance;
     public string Id => "codex";
     public string DisplayName => "Codex / ChatGPT";
 
@@ -28,10 +29,12 @@ public sealed class CodexUsageProvider(HttpClient http) : IUsageProvider
             if (latest is not null) return latest;
         }
 
-        // 2. Check ~/.codex/auth.json or chatgpt.com session cookie
-        string? sessionToken = settings.UseBrowserCookies
-            ? BrowserCookieReader.GetCookieValue("chatgpt.com", "__Secure-next-auth.session-token")
-            : null;
+        // 2. Check manual or chatgpt.com session cookie
+        string? sessionToken = !string.IsNullOrWhiteSpace(settings.ChatGptSessionToken)
+            ? settings.ChatGptSessionToken.Trim()
+            : settings.UseBrowserCookies
+                ? _cookieReader.GetCookieValue("chatgpt.com", "__Secure-next-auth.session-token")
+                : null;
 
         if (!string.IsNullOrWhiteSpace(sessionToken))
         {

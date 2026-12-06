@@ -1,8 +1,7 @@
 using System.IO;
 using System.Text.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json.Serialization;
+using AiUsageTray.Services;
 
 namespace AiUsageTray.Models;
 
@@ -26,16 +25,22 @@ public sealed class AppSettings
     // Optional manual fallbacks
     [JsonIgnore] public string? GitHubPat { get; set; }
     [JsonIgnore] public string? GeminiApiKey { get; set; }
+    [JsonIgnore] public string? CursorSessionToken { get; set; }
+    [JsonIgnore] public string? ClaudeSessionKey { get; set; }
+    [JsonIgnore] public string? ChatGptSessionToken { get; set; }
 
-    private static readonly string SettingsDir =
+    public static ISecretStore DefaultSecretStore { get; set; } = NullSecretStore.Instance;
+
+    public static string SettingsDirectory { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AiUsageTray");
 
-    private static readonly string SettingsPath = Path.Combine(SettingsDir, "settings.json");
+    private static readonly string SettingsPath = Path.Combine(SettingsDirectory, "settings.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    public static AppSettings Load()
+    public static AppSettings Load(ISecretStore? secretStore = null)
     {
+        var store = secretStore ?? DefaultSecretStore;
         try
         {
             if (File.Exists(SettingsPath))
@@ -49,16 +54,15 @@ public sealed class AppSettings
                 if (doc.RootElement.TryGetProperty("GeminiApiKey", out var oldKey) && oldKey.ValueKind == JsonValueKind.String) settings.GeminiApiKey = oldKey.GetString();
                 try
                 {
-                    string secretPath = Path.Combine(SettingsDir, "secrets.bin");
-                    if (File.Exists(secretPath))
-                    {
-                        var secrets = JsonSerializer.Deserialize<Secrets>(ProtectedData.Unprotect(
-                            File.ReadAllBytes(secretPath), Encoding.UTF8.GetBytes("AiUsageTray"), DataProtectionScope.CurrentUser));
-                        if (secrets is not null) { settings.GitHubPat = secrets.GitHubPat; settings.GeminiApiKey = secrets.GeminiApiKey; }
-                    }
+                    var secrets = store.LoadSecrets();
+                    if (secrets.TryGetValue(nameof(GitHubPat), out var pat) && !string.IsNullOrEmpty(pat)) settings.GitHubPat = pat;
+                    if (secrets.TryGetValue(nameof(GeminiApiKey), out var key) && !string.IsNullOrEmpty(key)) settings.GeminiApiKey = key;
+                    if (secrets.TryGetValue(nameof(CursorSessionToken), out var cursor) && !string.IsNullOrEmpty(cursor)) settings.CursorSessionToken = cursor;
+                    if (secrets.TryGetValue(nameof(ClaudeSessionKey), out var claude) && !string.IsNullOrEmpty(claude)) settings.ClaudeSessionKey = claude;
+                    if (secrets.TryGetValue(nameof(ChatGptSessionToken), out var chatgpt) && !string.IsNullOrEmpty(chatgpt)) settings.ChatGptSessionToken = chatgpt;
                 }
                 catch { /* Keep migrated legacy values or continue without unavailable secrets. */ }
-                if (migrated) settings.Save();
+                if (migrated) settings.Save(store);
                 return settings;
             }
         }
@@ -69,20 +73,21 @@ public sealed class AppSettings
         return new AppSettings();
     }
 
-    public void Save()
+    public void Save(ISecretStore? secretStore = null)
     {
-        Directory.CreateDirectory(SettingsDir);
+        var store = secretStore ?? DefaultSecretStore;
+        Directory.CreateDirectory(SettingsDirectory);
         var json = JsonSerializer.Serialize(this, JsonOptions);
         var tempPath = SettingsPath + ".tmp";
         File.WriteAllText(tempPath, json);
         File.Move(tempPath, SettingsPath, true);
-        var secretBytes = ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(new Secrets(GitHubPat, GeminiApiKey)),
-            Encoding.UTF8.GetBytes("AiUsageTray"), DataProtectionScope.CurrentUser);
-        var secretPath = Path.Combine(SettingsDir, "secrets.bin");
-        var secretTemp = secretPath + ".tmp";
-        File.WriteAllBytes(secretTemp, secretBytes);
-        File.Move(secretTemp, secretPath, true);
+        store.SaveSecrets(new Dictionary<string, string?>
+        {
+            [nameof(GitHubPat)] = GitHubPat,
+            [nameof(GeminiApiKey)] = GeminiApiKey,
+            [nameof(CursorSessionToken)] = CursorSessionToken,
+            [nameof(ClaudeSessionKey)] = ClaudeSessionKey,
+            [nameof(ChatGptSessionToken)] = ChatGptSessionToken
+        });
     }
-
-    private sealed record Secrets(string? GitHubPat, string? GeminiApiKey);
 }

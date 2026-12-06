@@ -38,6 +38,7 @@ public partial class App : Application
             return;
         }
 
+        AppSettings.DefaultSecretStore = new WindowsSecretStore();
         _settings = AppSettings.Load();
         Wpf.Ui.Appearance.ApplicationThemeManager.ApplySystemTheme();
         _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
@@ -47,12 +48,13 @@ public partial class App : Application
             UseProxy = false
         }) { Timeout = TimeSpan.FromSeconds(8) };
 
+        var cookieReader = new WindowsBrowserCookieReader();
         var providers = new IUsageProvider[]
         {
-            new ClaudeUsageProvider(_httpClient),
+            new ClaudeUsageProvider(_httpClient, cookieReader),
             new CopilotUsageProvider(_httpClient),
-            new CursorUsageProvider(_httpClient),
-            new CodexUsageProvider(_httpClient),
+            new CursorUsageProvider(_httpClient, cookieReader),
+            new CodexUsageProvider(_httpClient, cookieReader),
             new GeminiUsageProvider(_httpClient, _antigravityHttpClient)
         };
 
@@ -71,7 +73,7 @@ public partial class App : Application
         _trayIcon.TrayLeftMouseUp += (_, _) => ToggleFlyout();
         _trayIcon.ForceCreate();
 
-        _coordinator = new PollingCoordinator(providers, () => _settings);
+        _coordinator = new PollingCoordinator(providers, () => _settings, new WindowsNotificationService());
         _coordinator.RefreshStateChanged += refreshing => Dispatcher.Invoke(() =>
         {
             if (_viewModel is null) return;

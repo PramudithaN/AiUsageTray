@@ -88,6 +88,97 @@ jobs:
           name: windows-binaries
           path: dist/*
 
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Run unit tests
+        run: dotnet run --project Tests/AiUsageTray.Tests.csproj
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG=$([ "$REF_TYPE" = "tag" ] && echo "$REF_NAME" || echo "$INPUT_TAG")
+          VER="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Publish and package macOS (.dmg)
+        shell: bash
+        env:
+          VER: ${{ steps.version.outputs.ver }}
+        run: |
+          mkdir -p dist
+          for RID in osx-arm64 osx-x64; do
+            PUB_DIR="publish/$RID"
+            APP_DIR="stage/$RID/AI Usage Tray.app"
+            rm -rf "$PUB_DIR" "stage/$RID"
+            dotnet publish AiUsageTray.Mac/AiUsageTray.Mac.csproj \
+              -c Release \
+              -r "$RID" \
+              --self-contained true \
+              -p:Version="$VER" \
+              -p:AssemblyVersion="$VER.0" \
+              -p:FileVersion="$VER.0" \
+              -o "$PUB_DIR"
+
+            mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
+            cp -R "$PUB_DIR"/* "$APP_DIR/Contents/MacOS/"
+            sed -E "s/<string>[0-9]+\.[0-9]+\.[0-9]+<\/string>/<string>$VER<\/string>/g" AiUsageTray.Mac/Info.plist > "$APP_DIR/Contents/Info.plist"
+            chmod +x "$APP_DIR/Contents/MacOS/AiUsageTray"
+            codesign --deep --force --sign - "$APP_DIR"
+
+            hdiutil create -volname "AI Usage Tray" \
+              -srcfolder "stage/$RID" \
+              -ov -format UDZO \
+              "dist/AiUsageTray-$RID.dmg"
+          done
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-binaries
+          path: dist/*
+
+  create-release:
+    needs: [build-and-release, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve version
+        id: version
+        shell: bash
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG=$([ "$REF_TYPE" = "tag" ] && echo "$REF_NAME" || echo "$INPUT_TAG")
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@fa0a91b85d4f404e44f7788ba75962796f42f167 # v4
+        with:
+          name: windows-binaries
+          path: dist
+
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@fa0a91b85d4f404e44f7788ba75962796f42f167 # v4
+        with:
+          name: macos-binaries
+          path: dist
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
@@ -98,12 +189,15 @@ jobs:
             ## Downloads
             - **Windows Installer (x64 — recommended):** `AiUsageTray-Setup-win-x64.exe`
             - **Windows Installer (ARM64):** `AiUsageTray-Setup-win-arm64.exe`
-            - **Portable (no install):** `AiUsageTray-win-x64.exe` / `AiUsageTray-win-arm64.exe` (or `.zip`)
+            - **Windows Portable:** `AiUsageTray-win-x64.exe` / `AiUsageTray-win-arm64.exe` (or `.zip`)
+            - **macOS Apple Silicon (M1–M4):** `AiUsageTray-osx-arm64.dmg`
+            - **macOS Intel (x64):** `AiUsageTray-osx-x64.dmg`
             - **Checksums:** `SHA256SUMS.txt`
 
-            No admin rights required (installs per-user to `%LocalAppData%\Programs\AI Usage Tray`, with Start Menu, Desktop shortcut, and Startup options).
+            No admin rights required on Windows (installs per-user to `%LocalAppData%\Programs\AI Usage Tray`).
 
             > **Note on Windows SmartScreen:** Until code signing is enabled, Windows may show *"Windows protected your PC"* on first launch — click **More info → Run anyway**.
+            > **Note on macOS Gatekeeper:** Until Apple Developer ID notarization is enabled, run `xattr -cr "/Applications/AI Usage Tray.app"` after dragging to Applications.
           files: |
             dist/AiUsageTray-Setup-win-x64.exe
             dist/AiUsageTray-Setup-win-arm64.exe
@@ -111,4 +205,6 @@ jobs:
             dist/AiUsageTray-win-x64.zip
             dist/AiUsageTray-win-arm64.exe
             dist/AiUsageTray-win-arm64.zip
+            dist/AiUsageTray-osx-arm64.dmg
+            dist/AiUsageTray-osx-x64.dmg
             dist/SHA256SUMS.txt

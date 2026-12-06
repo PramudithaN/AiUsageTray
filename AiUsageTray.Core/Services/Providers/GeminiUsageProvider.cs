@@ -347,7 +347,7 @@ public sealed partial class GeminiUsageProvider : IUsageProvider
     {
         string dbPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            @"Antigravity\User\globalStorage\state.vscdb");
+            "Antigravity", "User", "globalStorage", "state.vscdb");
 
         if (!File.Exists(dbPath)) return null;
 

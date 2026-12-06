@@ -126,20 +126,30 @@ public sealed partial class CopilotUsageProvider(HttpClient http) : IUsageProvid
 
     private static string? TryReadGhCliToken()
     {
-        string hostsPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "GitHub CLI", "hosts.yml");
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string[] candidates =
+        [
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GitHub CLI", "hosts.yml"),
+            Path.Combine(home, ".config", "gh", "hosts.yml")
+        ];
 
-        if (!File.Exists(hostsPath)) return null;
-        try
+        foreach (string hostsPath in candidates)
         {
-            string text = File.ReadAllText(hostsPath);
-            var match = GhOAuthRegex().Match(text);
-            return match.Success ? match.Groups[1].Value : null;
+            if (!File.Exists(hostsPath)) continue;
+            try
+            {
+                string text = File.ReadAllText(hostsPath);
+                var match = GhOAuthRegex().Match(text);
+                if (match.Success) return match.Groups[1].Value;
+            }
+            catch { }
         }
-        catch
+
+        if (OperatingSystem.IsMacOS())
         {
-            return null;
+            return MacKeychainHelper.ReadGenericPassword("gh:github.com");
         }
+
+        return null;
     }
 }

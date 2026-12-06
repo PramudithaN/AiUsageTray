@@ -1,7 +1,6 @@
 using System.IO;
 using AiUsageTray.Models;
 using AiUsageTray.Services.Providers;
-using Microsoft.Toolkit.Uwp.Notifications;
 
 namespace AiUsageTray.Services;
 
@@ -9,6 +8,7 @@ public sealed class PollingCoordinator : IDisposable
 {
     private readonly IReadOnlyList<IUsageProvider> _providers;
     private readonly Func<AppSettings> _getSettings;
+    private readonly INotificationService _notifications;
     private readonly List<FileSystemWatcher> _watchers = [];
     private readonly HashSet<string> _watcherPaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _watcherLock = new();
@@ -24,10 +24,14 @@ public sealed class PollingCoordinator : IDisposable
     public event Action<IReadOnlyList<ProviderUsage>>? UsagesUpdated;
     public event Action<bool>? RefreshStateChanged;
 
-    public PollingCoordinator(IReadOnlyList<IUsageProvider> providers, Func<AppSettings> getSettings)
+    public PollingCoordinator(
+        IReadOnlyList<IUsageProvider> providers,
+        Func<AppSettings> getSettings,
+        INotificationService? notifications = null)
     {
         _providers = providers;
         _getSettings = getSettings;
+        _notifications = notifications ?? NullNotificationService.Instance;
         SetupLocalLogWatchers();
     }
 
@@ -269,10 +273,9 @@ public sealed class PollingCoordinator : IDisposable
 
             try
             {
-                new ToastContentBuilder()
-                    .AddText($"{usage.DisplayName} at {pct:0}% quota")
-                    .AddText($"{usage.UsageSummary} ({usage.ResetDisplay})")
-                    .Show();
+                _notifications.ShowAlert(
+                    $"{usage.DisplayName} at {pct:0}% quota",
+                    $"{usage.UsageSummary} ({usage.ResetDisplay})");
             }
             catch
             {

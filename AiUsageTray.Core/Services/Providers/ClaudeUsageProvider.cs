@@ -6,8 +6,9 @@ using AiUsageTray.Models;
 
 namespace AiUsageTray.Services.Providers;
 
-public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
+public sealed class ClaudeUsageProvider(HttpClient http, IBrowserCookieReader? cookieReader = null) : IUsageProvider
 {
+    private readonly IBrowserCookieReader _cookieReader = cookieReader ?? NullBrowserCookieReader.Instance;
     private static readonly object TokenCacheLock = new();
     private static readonly Dictionary<string, (long Length, DateTime LastWriteUtc, long Tokens)> TokenCache = new(StringComparer.OrdinalIgnoreCase);
     public string Id => "claude";
@@ -23,12 +24,22 @@ public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string credPath = Path.Combine(home, ".claude", ".credentials.json");
 
-        // 1. Try Claude Code OAuth credentials
+        // 1. Try Claude Code OAuth credentials (~/.claude/.credentials.json or macOS Keychain)
+        string? oauthJson = null;
         if (File.Exists(credPath))
+        {
+            try { oauthJson = await File.ReadAllTextAsync(credPath, ct); } catch { }
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            oauthJson = MacKeychainHelper.ReadGenericPassword("Claude Code-credentials");
+        }
+
+        if (!string.IsNullOrWhiteSpace(oauthJson))
         {
             try
             {
-                using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(credPath, ct));
+                using var doc = JsonDocument.Parse(oauthJson);
                 if (doc.RootElement.TryGetProperty("claudeAiOauth", out var oauth) &&
                     oauth.TryGetProperty("accessToken", out var tokenProp))
                 {
@@ -43,15 +54,16 @@ public sealed class ClaudeUsageProvider(HttpClient http) : IUsageProvider
             catch { /* Fall through to cookie / local logs */ }
         }
 
-        // 2. Try browser sessionKey cookie for claude.ai
-        if (settings.UseBrowserCookies)
+        // 2. Try manual or browser sessionKey cookie for claude.ai
+        string? sessionKey = !string.IsNullOrWhiteSpace(settings.ClaudeSessionKey)
+            ? settings.ClaudeSessionKey.Trim()
+            : settings.UseBrowserCookies
+                ? _cookieReader.GetCookieValue("claude.ai", "sessionKey")
+                : null;
+        if (!string.IsNullOrWhiteSpace(sessionKey))
         {
-            string? sessionKey = BrowserCookieReader.GetCookieValue("claude.ai", "sessionKey");
-            if (!string.IsNullOrWhiteSpace(sessionKey))
-            {
-                var result = await FetchWebCookieUsageAsync(sessionKey, ct);
-                if (result is not null) return result;
-            }
+            var result = await FetchWebCookieUsageAsync(sessionKey, ct);
+            if (result is not null) return result;
         }
 
         // 3. Fallback: local ~/.claude/projects/**/*.jsonl token count today

@@ -11,9 +11,9 @@
     <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
     <AssemblyName>AiUsageTray</AssemblyName>
     <RootNamespace>AiUsageTray</RootNamespace>
-    <Version>1.0.6</Version>
-    <AssemblyVersion>1.0.6.0</AssemblyVersion>
-    <FileVersion>1.0.6.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
     <Product>AI Usage Tray</Product>
     <AssemblyTitle>AI Usage Tray</AssemblyTitle>
     <Title>AI Usage Tray</Title>
@@ -29,7 +29,13 @@
 
   <ItemGroup>
     <Compile Remove="Tests\**\*.cs" />
+    <Compile Remove="AiUsageTray.Core\**\*.cs" />
+    <Compile Remove="AiUsageTray.Mac\**\*.cs" />
     <InternalsVisibleTo Include="AiUsageTray.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="AiUsageTray.Core\AiUsageTray.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
