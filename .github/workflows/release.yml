@@ -168,13 +168,13 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Download Windows artifacts
-        uses: actions/download-artifact@fa0a91b85d4f404e44f7788ba75962796f42f167 # v4
+        uses: actions/download-artifact@v4
         with:
           name: windows-binaries
           path: dist
 
       - name: Download macOS artifacts
-        uses: actions/download-artifact@fa0a91b85d4f404e44f7788ba75962796f42f167 # v4
+        uses: actions/download-artifact@v4
         with:
           name: macos-binaries
           path: dist
