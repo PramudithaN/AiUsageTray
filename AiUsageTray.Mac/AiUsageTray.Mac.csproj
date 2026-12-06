@@ -10,7 +10,7 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <AssemblyName>AiUsageTray</AssemblyName>
     <RootNamespace>AiUsageTray.Mac</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Company>Pramuditha Nadun</Company>
     <Authors>Pramuditha Nadun</Authors>
     <Product>AI Usage Tray</Product>
