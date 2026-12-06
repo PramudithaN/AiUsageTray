@@ -80,7 +80,7 @@ foreach ($rid in $Rids) {
     $manifestContent = (Get-Content -Path $manifestTemplate -Raw) `
         -replace '__VERSION__', $msixVersion `
         -replace '__ARCH__', $arch
-    Set-Content -Path (Join-Path $stageDir "Package.appxmanifest") -Value $manifestContent -Encoding UTF8
+    Set-Content -Path (Join-Path $stageDir "AppxManifest.xml") -Value $manifestContent -Encoding UTF8
 
     $msixPath = Join-Path $bundleDir "AiUsageTray-$rid.msix"
     & $makeAppx pack /d $stageDir /p $msixPath /o
