@@ -78,6 +78,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "ISCC failed for $rid" }
           }
 
+          & .\packaging\msix\build-msix.ps1 -Version $ver
+
           Get-FileHash dist/AiUsageTray-* -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)" } |
             Set-Content -Path dist/SHA256SUMS.txt -Encoding UTF8

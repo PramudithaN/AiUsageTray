@@ -6,3 +6,5 @@ obj/
 *.cache
 *.log
 publish/
+packaging/msix/stage/
+dist/
