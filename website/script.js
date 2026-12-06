@@ -26,8 +26,13 @@
   let metricMode = 'left'; // 'left' | 'used'
   let trayStyle = 'bar';   // 'bar' | 'ring'
   let scenario = 'healthy'; // 'healthy' | 'warning'
+  let simOS = 'windows';   // 'windows' | 'macos'
   let isFlyoutOpen = true;
 
+  const desktopPreview = document.getElementById('desktopPreview');
+  const desktopBadge = document.getElementById('desktopBadge');
+  const trayControlLabel = document.getElementById('trayControlLabel');
+  const demoHint = document.getElementById('demoHint');
   const flyoutCard = document.getElementById('flyoutCard');
   const flyoutRows = document.getElementById('flyoutRows');
   const flyoutModeLabel = document.getElementById('flyoutModeLabel');
@@ -100,6 +105,20 @@
 
     flyoutCard.classList.toggle('is-collapsed', !isFlyoutOpen);
     trayToggleBtn.setAttribute('aria-expanded', String(isFlyoutOpen));
+
+    const isMacSim = simOS === 'macos';
+    if (desktopPreview) desktopPreview.classList.toggle('is-macos', isMacSim);
+    if (desktopBadge) {
+      desktopBadge.textContent = isMacSim ? 'macOS Menu Bar Preview' : 'Windows 11 System Tray Preview';
+    }
+    if (trayControlLabel) {
+      trayControlLabel.textContent = isMacSim ? 'Menu Bar' : 'Tray Icon';
+    }
+    if (demoHint) {
+      demoHint.textContent = isMacSim
+        ? 'Try clicking the controls above or the AiUsageTray icon in the macOS menu bar.'
+        : 'Try clicking the controls above or the AiUsageTray icon on the Windows taskbar.';
+    }
   }
 
   function bindSegmented(containerId, attr, onChange) {
@@ -114,6 +133,10 @@
       render();
     });
   }
+
+  bindSegmented('osToggle', 'os', (val) => {
+    simOS = val;
+  });
 
   bindSegmented('metricToggle', 'metric', (val) => {
     metricMode = val;
@@ -143,6 +166,14 @@
     const ua = (navigator.userAgent || '').toLowerCase();
     const isMac = platform.includes('mac') || ua.includes('mac os') || ua.includes('macintosh');
     if (!isMac) return;
+
+    simOS = 'macos';
+    const osToggle = document.getElementById('osToggle');
+    if (osToggle) {
+      osToggle.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.os === 'macos');
+      });
+    }
 
     const heroRow = document.getElementById('heroCtaRow');
     const heroWin = document.getElementById('heroDownloadWin');
