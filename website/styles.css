@@ -238,27 +238,51 @@ code {
   margin: 0 0 1.85rem;
 }
 
-.hero-cta-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  max-width: 470px;
+.hero-cta-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
   margin-bottom: 1.15rem;
 }
 
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .hero-cta-row .btn {
-  width: 100%;
   white-space: nowrap;
 }
 
-.hero-cta-row .btn-hero-github {
-  grid-column: 1 / -1;
+.hero-github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.25rem 0;
+  transition: color 0.15s ease, transform 0.15s ease;
 }
 
-@media (max-width: 480px) {
-  .hero-cta-row {
-    grid-template-columns: 1fr;
-  }
+.hero-github-link:hover {
+  color: #FFFFFF;
+}
+
+.hero-github-arrow {
+  transition: transform 0.15s ease;
+}
+
+.hero-github-link:hover .hero-github-arrow {
+  transform: translateX(3px);
+}
+
+.btn svg,
+.hero-github-link svg {
+  flex-shrink: 0;
 }
 
 .btn {
