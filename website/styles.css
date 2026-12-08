@@ -707,63 +707,6 @@ code {
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* macOS Menu Bar Preview Mode */
-.mac-only {
-  display: none !important;
-}
-
-.win-desktop-frame.is-macos .win-only {
-  display: none !important;
-}
-
-.win-desktop-frame.is-macos .mac-only {
-  display: flex !important;
-}
-
-.win-desktop-frame.is-macos .win-stage {
-  flex-direction: column-reverse;
-}
-
-.win-desktop-frame.is-macos .flyout-card {
-  margin-bottom: 0;
-  margin-top: 0.65rem;
-}
-
-.win-desktop-frame.is-macos .flyout-card.is-collapsed {
-  transform: translateY(-10px) scale(0.98);
-}
-
-.win-desktop-frame.is-macos .win-taskbar {
-  background: rgba(24, 26, 34, 0.84);
-  backdrop-filter: blur(18px);
-  border-radius: 9px;
-  padding: 0.34rem 0.75rem;
-}
-
-.macos-menu-left {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 0.75rem;
-}
-
-.macos-app-name {
-  font-weight: 700;
-}
-
-.macos-menu-item {
-  color: rgba(255, 255, 255, 0.72);
-  font-weight: 500;
-}
-
-.macos-clock {
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.86);
-  white-space: nowrap;
-}
-
 .hero-bottom-bar {
   position: relative;
   z-index: 2;

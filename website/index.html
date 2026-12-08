@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AiUsageTray | AI Usage at a Glance for Windows &amp; macOS</title>
-  <meta name="description" content="Keep an eye on available quotas and reset times for Claude, GitHub Copilot, Cursor, ChatGPT/Codex, and Gemini/Antigravity right from your Windows system tray or macOS menu bar." />
+  <title>AiUsageTray | AI Usage at a Glance for Windows</title>
+  <meta name="description" content="Keep an eye on available quotas and reset times for Claude, GitHub Copilot, Cursor, ChatGPT/Codex, and Gemini/Antigravity right from your Windows system tray." />
   <link rel="icon" type="image/x-icon" href="assets/app-icon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +36,7 @@
       </div>
 
       <div class="nav-actions">
-        <span class="pill-tag">Windows &amp; macOS</span>
+        <span class="pill-tag">Windows 10 &amp; 11</span>
         <a href="https://github.com/PramudithaN/AiUsageTray" target="_blank" rel="noopener noreferrer" class="nav-github" aria-label="View on GitHub">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
@@ -54,7 +54,7 @@
           YOUR AI LIMITS.
         </h1>
         <p class="hero-subtitle">
-          See how much quota you have left across <strong>Claude, Copilot, Cursor, ChatGPT, and Gemini</strong> right from your Windows system tray or macOS menu bar. No dashboards to keep open.
+          See how much quota you have left across <strong>Claude, Copilot, Cursor, ChatGPT, and Gemini</strong> right from your Windows system tray. No dashboards to keep open.
         </p>
 
         <div class="hero-cta-group">
@@ -64,12 +64,6 @@
                 <path d="M0 3.45L9.8 2.1V11.4H0V3.45ZM11 1.93L24 0V11.4H11V1.93ZM0 12.6H9.8V21.9L0 20.55V12.6ZM11 12.6H24V24L11 22.07V12.6Z"/>
               </svg>
               <span>Get on Microsoft Store</span>
-            </a>
-            <a id="heroDownloadMac" href="https://github.com/PramudithaN/AiUsageTray/releases/latest/download/AiUsageTray-osx-arm64.dmg" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94.99-3.07-.96.04-2.12.64-2.81 1.45-.61.7-.14 1.85.99 2.98 1.07.08 1.16-.55 1.83-1.36"/>
-              </svg>
-              <span>Download for macOS</span>
             </a>
           </div>
 
@@ -83,20 +77,13 @@
         </div>
 
         <p class="hero-meta">
-          Free &amp; Open Source &bull; Microsoft Store &amp; GitHub Releases &bull; Windows 10/11 &amp; macOS 12+ (Apple Silicon &amp; Intel)
+          Free &amp; Open Source &bull; Microsoft Store &amp; GitHub Releases &bull; Windows 10 &amp; 11
         </p>
       </div>
 
       <!-- Interactive Windows 11 Desktop, Taskbar & Flyout Simulator -->
       <div class="hero-demo-wrap">
         <div class="demo-controls" role="group" aria-label="Interactive preview controls">
-          <div class="control-group">
-            <span class="control-label">OS</span>
-            <div class="segmented" id="osToggle">
-              <button type="button" class="seg-btn is-active" data-os="windows">Windows</button>
-              <button type="button" class="seg-btn" data-os="macos">macOS</button>
-            </div>
-          </div>
           <div class="control-group">
             <span class="control-label">Metric</span>
             <div class="segmented" id="metricToggle">
@@ -153,7 +140,7 @@
 
             <!-- Realistic Windows 11 Taskbar -->
             <div class="win-taskbar">
-              <div class="taskbar-left win-only" aria-hidden="true">
+              <div class="taskbar-left" aria-hidden="true">
                 <!-- Windows 11 Start Icon -->
                 <span class="tb-icon tb-start" title="Start">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
@@ -180,17 +167,8 @@
                 </span>
               </div>
 
-              <div class="macos-menu-left mac-only" aria-hidden="true">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94.99-3.07-.96.04-2.12.64-2.81 1.45-.61.7-.14 1.85.99 2.98 1.07.08 1.16-.55 1.83-1.36"/>
-                </svg>
-                <span class="macos-app-name">AiUsageTray</span>
-                <span class="macos-menu-item">View</span>
-                <span class="macos-menu-item">Window</span>
-              </div>
-
               <div class="taskbar-tray">
-                <span class="tray-chevron win-only" aria-hidden="true">
+                <span class="tray-chevron" aria-hidden="true">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="18 15 12 9 6 15"/>
                   </svg>
@@ -229,12 +207,9 @@
                   </svg>
                 </span>
 
-                <div class="taskbar-clock win-only" aria-hidden="true">
+                <div class="taskbar-clock" aria-hidden="true">
                   <span>8:45 PM</span>
                   <span>12/5/2026</span>
-                </div>
-                <div class="macos-clock mac-only" aria-hidden="true">
-                  <span>Sun 8:45 PM</span>
                 </div>
               </div>
             </div>
@@ -245,7 +220,7 @@
     </div>
 
     <div class="hero-bottom-bar container">
-      <span class="editorial-footnote">Native Windows &amp; macOS Utility &bull; Built with .NET 8</span>
+      <span class="editorial-footnote">Native Windows 11 &amp; 10 Utility &bull; Built with .NET 8 &amp; WPF</span>
       <a href="#tools" class="scroll-square-btn" aria-label="Scroll to supported tools">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 12 15 18 9"/>
@@ -266,7 +241,7 @@
           <span class="text-crimson">One quiet corner.</span>
         </h2>
         <p class="section-lead">
-          AiUsageTray automatically detects the AI coding tools you already use on your Windows PC or Mac, so you never have to keep five browser tabs open just to check if you are about to hit a limit.
+          AiUsageTray automatically detects the AI coding tools you already use on your Windows PC, so you never have to keep five browser tabs open just to check if you are about to hit a limit.
         </p>
       </div>
 
@@ -371,7 +346,7 @@
         <div class="step-card">
           <div class="step-number">01</div>
           <h3>Download &amp; Launch</h3>
-          <p>Install from the <a href="https://apps.microsoft.com/detail/9PN5L4H8RQLF" target="_blank" rel="noopener noreferrer">Microsoft Store</a> on Windows (signed &amp; auto-updated), or grab the standalone installer / macOS <code>.dmg</code> from GitHub Releases.</p>
+          <p>Install from the <a href="https://apps.microsoft.com/detail/9PN5L4H8RQLF" target="_blank" rel="noopener noreferrer">Microsoft Store</a> (signed &amp; auto-updated), or grab the standalone installer / executable from GitHub Releases.</p>
         </div>
 
         <div class="step-card">
@@ -383,7 +358,7 @@
         <div class="step-card">
           <div class="step-number">03</div>
           <h3>Glance &amp; Get Alerts</h3>
-          <p>See your busiest AI tool's percentage right in your tray or menu bar. Click once for full details, or rely on 80% and 95% threshold alerts.</p>
+          <p>See your busiest AI tool's percentage right in your Windows tray. Click once for full details, or rely on 80% and 95% threshold alerts.</p>
         </div>
       </div>
     </div>
@@ -396,12 +371,12 @@
     <div class="container">
       <div class="features-layout">
         <div class="features-copy">
-          <span class="section-index">03 / DESKTOP DISPLAY &amp; FEATURES</span>
+          <span class="section-index">03 / WINDOWS DISPLAY &amp; FEATURES</span>
           <h2 class="section-title">
-            Designed to feel <span class="text-crimson">built into your OS.</span>
+            Designed to feel <span class="text-crimson">built into Windows.</span>
           </h2>
           <p class="section-lead">
-            Every detail, from the tray or menu bar icon to the native Settings window, is crafted to stay out of your way until you need it.
+            Every detail, from the system tray icon to the native Settings window, is crafted to stay out of your way until you need it.
           </p>
 
           <ul class="feature-list">
@@ -415,7 +390,7 @@
             </li>
             <li>
               <strong>Native Theme &amp; Startup Support</strong>
-              <span>Matches your system Light or Dark appearance on Windows and macOS, supports Launch at Startup, and checks GitHub Releases for updates.</span>
+              <span>Matches your Windows Light or Dark appearance, supports Launch at Startup, and checks GitHub Releases for updates.</span>
             </li>
           </ul>
         </div>
@@ -434,7 +409,7 @@
       <div class="windows-modes-grid">
         <div class="win-mode-card">
           <div class="win-mode-head">
-            <span class="win-mode-label">Tray / Menu Bar Style 1</span>
+            <span class="win-mode-label">Taskbar Style 1</span>
             <h4>Logo + Progress Bar</h4>
           </div>
           <div class="win-mode-stage">
@@ -453,7 +428,7 @@
 
         <div class="win-mode-card">
           <div class="win-mode-head">
-            <span class="win-mode-label">Tray / Menu Bar Style 2</span>
+            <span class="win-mode-label">Taskbar Style 2</span>
             <h4>Circular Ring</h4>
           </div>
           <div class="win-mode-stage">
@@ -482,7 +457,7 @@
               </div>
             </div>
           </div>
-          <p class="win-mode-desc">Native OS notification alerts on Windows and macOS before you hit a rate limit mid-task.</p>
+          <p class="win-mode-desc">Native Windows notification alerts before you hit a rate limit mid-task.</p>
         </div>
       </div>
     </div>
@@ -504,22 +479,22 @@
           YOUR DATA STAYS ON YOUR DEVICE.
         </h2>
         <p class="privacy-lead">
-          AiUsageTray has no backend server, no analytics, and no account required. It runs 100% locally on your Windows PC or Mac.
+          AiUsageTray has no backend server, no analytics, and no account required. It runs 100% locally on your Windows PC.
         </p>
       </div>
 
       <div class="privacy-grid">
         <div class="privacy-card">
           <h3>Local-Only Processing</h3>
-          <p>Reads local session logs, daemon metadata, and (when enabled) browser cookies directly on your device, only talking to the official AI providers you use.</p>
+          <p>Reads local session logs, daemon metadata, and (when enabled) browser cookies directly on your PC, only talking to the official AI providers you use.</p>
         </div>
         <div class="privacy-card">
           <h3>Protected Local Settings</h3>
-          <p>Preferences and any optional keys are stored locally in <code>%APPDATA%\AiUsageTray\settings.json</code> on Windows or <code>~/Library/Application Support/AiUsageTray/settings.json</code> on macOS.</p>
+          <p>Preferences and any optional keys are stored locally in <code>%APPDATA%\AiUsageTray\settings.json</code>.</p>
         </div>
         <div class="privacy-card">
           <h3>100% Open Source</h3>
-          <p>Inspect every line of C# code (WPF on Windows, Avalonia on macOS) on GitHub, run the included test suite, or build the binaries yourself.</p>
+          <p>Inspect every line of C# / WPF code on GitHub, run the included test suite, or build the Windows binary yourself.</p>
         </div>
       </div>
 
@@ -527,9 +502,9 @@
         <summary>For developers: technical stack &amp; how local discovery works</summary>
         <div class="tech-details-body">
           <p>
-            Built with <strong>.NET 8</strong> — <strong>WPF &amp; WPF-UI</strong> on Windows and <strong>Avalonia UI</strong> on macOS, sharing one cross-platform <code>AiUsageTray.Core</code> library.
+            Built with <strong>.NET 8</strong>, <strong>WPF</strong>, and <strong>WPF-UI</strong>.
             The live Antigravity integration reads local daemon metadata and connects strictly to the loopback service without sending daemon tokens externally.
-            Source code, publish commands for Windows and macOS, and quota tests are all in the repository.
+            Source code, Windows publish commands, and quota tests are all in the repository.
           </p>
         </div>
       </details>
@@ -556,17 +531,17 @@
 
         <details class="faq-item">
           <summary>Does it slow down my computer or drain battery?</summary>
-          <p>Not at all. It is a lightweight native app that sits idle in your system tray or menu bar, checks usage once every 5 minutes (or when local files change), and uses minimal memory.</p>
+          <p>Not at all. It is a lightweight native app that sits idle in your system tray, checks usage once every 5 minutes (or when local files change), and uses minimal memory.</p>
         </details>
 
         <details class="faq-item">
           <summary>Is AiUsageTray free and open-source?</summary>
-          <p>Yes, completely free and open-source on GitHub. You can install it from the <a href="https://apps.microsoft.com/detail/9PN5L4H8RQLF" target="_blank" rel="noopener noreferrer">Microsoft Store</a> on Windows, download the standalone Windows installer/executable or macOS DMG from <a href="https://github.com/PramudithaN/AiUsageTray/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, or build directly from source.</p>
+          <p>Yes, completely free and open-source on GitHub. You can install it from the <a href="https://apps.microsoft.com/detail/9PN5L4H8RQLF" target="_blank" rel="noopener noreferrer">Microsoft Store</a>, download the standalone Windows installer or executable from <a href="https://github.com/PramudithaN/AiUsageTray/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, or build directly from source.</p>
         </details>
 
         <details class="faq-item">
           <summary>Which operating systems are supported?</summary>
-          <p>Windows 10 (version 2004 / build 19041 or later), Windows 11, and macOS 12+ (Apple Silicon &amp; Intel). The Settings window automatically adapts to your system Light or Dark theme.</p>
+          <p>Windows 10 (version 2004 / build 19041 or later) and Windows 11. The Settings window automatically adapts to your system Light or Dark theme.</p>
         </details>
       </div>
     </div>
@@ -587,12 +562,6 @@
             <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/>
           </svg>
           Get on Microsoft Store
-        </a>
-        <a id="footerDownloadMac" href="https://github.com/PramudithaN/AiUsageTray/releases/latest/download/AiUsageTray-osx-arm64.dmg" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94.99-3.07-.96.04-2.12.64-2.81 1.45-.61.7-.14 1.85.99 2.98 1.07.08 1.16-.55 1.83-1.36"/>
-          </svg>
-          Download for macOS
         </a>
         <a href="https://github.com/PramudithaN/AiUsageTray" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
