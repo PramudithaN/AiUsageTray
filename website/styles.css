@@ -1190,6 +1190,29 @@ code {
   color: var(--ink-muted);
 }
 
+.faq-item code {
+  background: rgba(17, 19, 24, 0.06);
+  color: var(--ink);
+  padding: 0.12rem 0.38rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+
+.faq-code {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  background: var(--obsidian);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.faq-code code {
+  background: transparent;
+  color: #F8FAFC;
+  padding: 0;
+  font-size: 0.86rem;
+}
+
 /* =========================================================================
    FOOTER & FINAL CTA
    ========================================================================= */
