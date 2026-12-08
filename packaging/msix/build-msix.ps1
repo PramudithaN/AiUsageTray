@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $false)]
-    [string]$Version = "1.1.2",
+    [string]$Version = "1.1.3",
 
     [Parameter(Mandatory = $false)]
     [string[]]$Rids = @("win-x64", "win-arm64")

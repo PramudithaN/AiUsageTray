@@ -205,9 +205,10 @@ public static partial class TrayIconRenderer
             }
             case "copilot":
             {
-                // Copilot visor helmet
+                // Copilot visor helmet (always white for high contrast inside the ring/bar)
+                using var whiteBrush = new SolidBrush(Color.White);
                 var rect = new RectangleF(cx - r * 0.95f, cy - r * 0.7f, r * 1.9f, r * 1.35f);
-                g.FillEllipse(brush, rect);
+                g.FillEllipse(whiteBrush, rect);
                 using var eyeBrush = new SolidBrush(Color.FromArgb(240, 16, 20, 28));
                 float ew = Math.Max(1.5f, r * 0.28f);
                 g.FillEllipse(eyeBrush, cx - r * 0.45f, cy - ew * 0.5f, ew, ew * 1.2f);
