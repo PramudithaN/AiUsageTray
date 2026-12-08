@@ -138,5 +138,59 @@
     simRefreshBtn.classList.add('is-spinning');
   });
 
+  const macModal = document.getElementById('macDownloadModal');
+  const macModalClose = document.getElementById('macModalClose');
+  const macCopyCmdBtn = document.getElementById('macCopyCmdBtn');
+
+  function openMacModal() {
+    if (!macModal) return;
+    macModal.classList.remove('is-hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMacModal() {
+    if (!macModal) return;
+    macModal.classList.add('is-hidden');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-mac-download]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      openMacModal();
+    });
+  });
+
+  if (macModalClose) {
+    macModalClose.addEventListener('click', closeMacModal);
+  }
+
+  if (macModal) {
+    macModal.addEventListener('click', (e) => {
+      if (e.target === macModal) closeMacModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && macModal && !macModal.classList.contains('is-hidden')) {
+      closeMacModal();
+    }
+  });
+
+  if (macCopyCmdBtn) {
+    macCopyCmdBtn.addEventListener('click', async () => {
+      const cmd = 'xattr -cr "/Applications/AI Usage Tray.app"';
+      try {
+        await navigator.clipboard.writeText(cmd);
+        macCopyCmdBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          macCopyCmdBtn.textContent = 'Copy';
+        }, 1800);
+      } catch {
+        macCopyCmdBtn.textContent = 'Copy';
+      }
+    });
+  }
+
   render();
 })();

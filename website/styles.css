@@ -1214,6 +1214,139 @@ code {
 }
 
 /* =========================================================================
+   MACOS DOWNLOAD MODAL
+   ========================================================================= */
+.mac-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(11, 12, 15, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.mac-modal {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  background: var(--studio-surface);
+  color: var(--ink);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 1.85rem;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.35);
+}
+
+.mac-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mac-modal-close:hover {
+  background: rgba(17, 19, 24, 0.06);
+  color: var(--ink);
+}
+
+.mac-modal-title {
+  margin: 0 0 0.6rem;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.mac-modal-lead {
+  margin: 0 0 1rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.mac-modal-steps {
+  background: var(--studio-alt);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.mac-modal-steps p {
+  margin: 0 0 0.5rem;
+}
+
+.mac-modal-steps ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.mac-modal-steps code {
+  background: rgba(17, 19, 24, 0.07);
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.85em;
+}
+
+.mac-modal-code-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+}
+
+.mac-modal-code-row .faq-code {
+  flex: 1;
+  margin: 0;
+}
+
+.mac-modal-code-row .faq-code code {
+  background: transparent;
+  padding: 0;
+}
+
+.mac-copy-btn {
+  padding: 0 0.85rem;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  background: var(--studio-surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mac-copy-btn:hover {
+  background: rgba(17, 19, 24, 0.06);
+}
+
+.mac-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mac-modal-actions .btn {
+  flex: 1 1 200px;
+}
+
+/* =========================================================================
    FOOTER & FINAL CTA
    ========================================================================= */
 .site-footer {
