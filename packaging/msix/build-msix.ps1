@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $false)]
-    [string]$Version = "1.1.1",
+    [string]$Version = "1.1.2",
 
     [Parameter(Mandatory = $false)]
     [string[]]$Rids = @("win-x64", "win-arm64")
@@ -43,7 +43,10 @@ function Find-MakeAppx {
 }
 
 $makeAppx = Find-MakeAppx
+$makePri = Join-Path (Split-Path $makeAppx -Parent) "makepri.exe"
+if (-not (Test-Path $makePri)) { $makePri = $null }
 Write-Host "Using makeappx: $makeAppx"
+if ($makePri) { Write-Host "Using makepri:  $makePri" }
 
 if (Test-Path $stageRoot) { Remove-Item $stageRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $bundleDir, $distDir | Out-Null
@@ -81,6 +84,15 @@ foreach ($rid in $Rids) {
         -replace '__VERSION__', $msixVersion `
         -replace '__ARCH__', $arch
     Set-Content -Path (Join-Path $stageDir "AppxManifest.xml") -Value $manifestContent -Encoding UTF8
+
+    if ($makePri) {
+        $priConfig = Join-Path $stageDir "priconfig.xml"
+        & $makePri createconfig /cf $priConfig /dq en-US /o
+        if ($LASTEXITCODE -ne 0) { throw "makepri createconfig failed for $rid" }
+        & $makePri new /pr $stageDir /cf $priConfig /mn (Join-Path $stageDir "AppxManifest.xml") /of (Join-Path $stageDir "resources.pri") /o
+        if ($LASTEXITCODE -ne 0) { throw "makepri new failed for $rid" }
+        Remove-Item $priConfig -Force -ErrorAction SilentlyContinue
+    }
 
     $msixPath = Join-Path $bundleDir "AiUsageTray-$rid.msix"
     & $makeAppx pack /d $stageDir /p $msixPath /o

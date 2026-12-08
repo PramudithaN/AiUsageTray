@@ -79,7 +79,7 @@
                                 <Setter TargetName="Card" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource SystemAccentColorPrimaryBrush}"/>
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
                                 <Setter TargetName="Card" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
