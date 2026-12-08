@@ -11,6 +11,7 @@
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/WPF-Windows_10%2F11-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-12-239120?style=for-the-badge&logo=csharp&logoColor=white)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9PN5L4H8RQLF)
 
 ### AI usage at a glance, from the Windows system tray
 
@@ -36,6 +37,11 @@ without keeping their dashboards open.
 - Optional Windows toast notifications at 80% and 95% thresholds.
 - Automatic 5-minute refresh (with exponential backoff and last-known-result fallback on errors), incremental provider updates, refresh on demand, and dynamic local file watchers for Claude, Codex, and Antigravity.
 - Native Windows 11 Fluent Settings window (matching your system Light/Dark theme) with visual style previews, provider toggles, startup with Windows, browser-cookie discovery, one-click GitHub Device Flow sign-in for Copilot, optional keys, and in-app GitHub release updates with SHA-256 verification and download progress.
+
+## Install
+
+- **Windows (Recommended):** [Get AiUsageTray on the Microsoft Store](https://apps.microsoft.com/detail/9PN5L4H8RQLF) (Store-signed, automatic updates, no SmartScreen warnings).
+- **Windows & macOS (Direct Download):** Download the standalone Windows installer (`.exe`), portable `.zip`, or macOS `.dmg` from [GitHub Releases](https://github.com/PramudithaN/AiUsageTray/releases/latest).
 
 ## Getting started
 
@@ -122,7 +128,8 @@ to protected storage when the app loads them.
 ## Security & verification
 
 - **No administrator privileges**: Runs with standard user permissions (`asInvoker`).
-- **Release checksums**: Every GitHub Release includes `SHA256SUMS.txt` for verifying downloaded binaries.
+- **Microsoft Store signing**: Installs from the [Microsoft Store](https://apps.microsoft.com/detail/9PN5L4H8RQLF) are signed by Microsoft and do not trigger Windows SmartScreen warnings.
+- **Release checksums**: Every GitHub Release includes `SHA256SUMS.txt` for verifying direct-download binaries.
 - **VirusTotal scan (`v1.0.3`)**: [View VirusTotal report](https://www.virustotal.com/gui/file/e3d6b33265e3849e6f6bc669b1159a7a82832eb17b0853a5fad822a7ecfc689f) (SHA-256: `e3d6b33265e3849e6f6bc669b1159a7a82832eb17b0853a5fad822a7ecfc689f`).
 
 ## Contributing

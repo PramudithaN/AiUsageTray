@@ -199,16 +199,17 @@ jobs:
           generate_release_notes: true
           body: |
             ## Downloads
-            - **Windows Installer (x64 — recommended):** `AiUsageTray-Setup-win-x64.exe`
-            - **Windows Installer (ARM64):** `AiUsageTray-Setup-win-arm64.exe`
+            - **Microsoft Store (Windows — recommended, signed & auto-updated):** [Get AiUsageTray on Microsoft Store](https://apps.microsoft.com/detail/9PN5L4H8RQLF)
+            - **Windows Installer (x64 — direct download):** `AiUsageTray-Setup-win-x64.exe`
+            - **Windows Installer (ARM64 — direct download):** `AiUsageTray-Setup-win-arm64.exe`
             - **Windows Portable:** `AiUsageTray-win-x64.exe` / `AiUsageTray-win-arm64.exe` (or `.zip`)
             - **macOS Apple Silicon (M1–M4):** `AiUsageTray-osx-arm64.dmg`
             - **macOS Intel (x64):** `AiUsageTray-osx-x64.dmg`
             - **Checksums:** `SHA256SUMS.txt`
 
-            No admin rights required on Windows (installs per-user to `%LocalAppData%\Programs\AI Usage Tray`).
+            No admin rights required on Windows (direct installer installs per-user to `%LocalAppData%\Programs\AI Usage Tray`).
 
-            > **Note on Windows SmartScreen:** Until code signing is enabled, Windows may show *"Windows protected your PC"* on first launch — click **More info → Run anyway**.
+            > **Note on Windows SmartScreen:** The **Microsoft Store** version is signed and shows no SmartScreen warning. Direct GitHub `.exe` downloads are unsigned and may show *"Windows protected your PC"* on first launch — click **More info → Run anyway** (or install from the Microsoft Store).
             > **Note on macOS Gatekeeper:** Until Apple Developer ID notarization is enabled, run `xattr -cr "/Applications/AI Usage Tray.app"` after dragging to Applications.
           files: |
             dist/AiUsageTray-Setup-win-x64.exe
