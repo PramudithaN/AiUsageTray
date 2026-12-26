@@ -9,11 +9,11 @@
 # AiUsageTray
 
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![WPF](https://img.shields.io/badge/WPF-Windows_10%2F11-0078D4?style=for-the-badge&logo=windows&logoColor=white)
+![NativeAOT Win32](https://img.shields.io/badge/NativeAOT-Win32_%26_macOS-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-12-239120?style=for-the-badge&logo=csharp&logoColor=white)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9PN5L4H8RQLF)
 
-### AI usage at a glance, from the Windows system tray
+### AI usage at a glance, from the Windows system tray & macOS menu bar
 
 Keep an eye on available quotas and reset times for your AI coding tools
 without keeping their dashboards open.
@@ -26,17 +26,15 @@ without keeping their dashboards open.
 
 ## Features
 
+- Ultra-lightweight **NativeAOT Win32** app on Windows (~10 MB MSIX bundle) with instant startup and minimal memory usage, plus an **Avalonia** menu bar app on macOS.
 - A single native system tray icon with two selectable styles (**Logo + Progress Bar** or **Circular Ring**) that dynamically displays the most-used available provider (below 100%, or 100% if all are exhausted).
-- Switch between **% left (remaining)** and **% used** across the tray icon, progress bars, and `5h` / `weekly` bucket summaries.
-- A compact flyout shows usage, progress bars, per-bucket reset times, and source/last-checked details when available.
-  Disabled and unconfigured providers are hidden.
-- Integrations for Claude, GitHub Copilot, Cursor, Codex / ChatGPT, and
-  Antigravity / Gemini, with official brand logos. Some sources provide activity counts rather than quota percentages.
-- Antigravity's local service can show **Gemini Models** and **Claude & GPT
-  Models** as separate rows with both `5h` and `weekly` windows, automatically syncing when Antigravity starts.
-- Optional Windows toast notifications at 80% and 95% thresholds.
-- Automatic 5-minute refresh (with exponential backoff and last-known-result fallback on errors), incremental provider updates, refresh on demand, and dynamic local file watchers for Claude, Codex, and Antigravity.
-- Native Windows 11 Fluent Settings window (matching your system Light/Dark theme) with visual style previews, provider toggles, startup with Windows, browser-cookie discovery, one-click GitHub Device Flow sign-in for Copilot, optional keys, and in-app GitHub release updates with SHA-256 verification and download progress.
+- Switch between **% left (remaining)** and **% used** across the tray icon, progress bars, and `5h` / `weekly` limits.
+- A clean dark flyout with a dedicated **5-hour progress bar**, **weekly limit pills**, clear reset countdowns, warning colors (amber/red), and faded/gray styling when a quota is reached. Disabled and unconfigured providers stay hidden.
+- Integrations for **Claude Code**, **GitHub Copilot**, **Codex**, and **Antigravity / Gemini** (plus **Cursor** on macOS).
+- Antigravity's local service shows **Gemini Models** and **Claude & GPT Models** as separate rows with both `5h` and `weekly` windows, automatically syncing when Antigravity starts.
+- Optional Windows/macOS notifications at 80% and 95% usage thresholds.
+- Automatic 5-minute refresh (with exponential backoff and last-known-result fallback on errors), refresh on demand, and scoped local file watchers for `~/.claude/projects`, `~/.codex/sessions`, and `~/.gemini/antigravity/daemon`.
+- Native Settings window with tray icon style picker, provider toggles, official Microsoft Store `StartupTask` support (and `LaunchAgent` on macOS), one-click GitHub Device Flow sign-in for Copilot, optional keys, and SHA-256 verified GitHub updates (for unpackaged builds).
 
 ## Install
 
@@ -72,21 +70,27 @@ context menu. Settings lets you pick the taskbar icon style, switch between
 remaining vs. used %, choose providers, enable Windows startup, configure
 notifications, and manage optional keys.
 
-To publish a self-contained executable:
+To publish a NativeAOT Windows executable (requires Visual Studio C++ Build Tools):
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+dotnet publish AiUsageTray.csproj -c Release -r win-x64 -p:PublishAot=true
+```
+
+To build the Microsoft Store `.msixbundle` (NativeAOT + `StoreBuild=true`):
+
+```powershell
+.\packaging\msix\build-msix.ps1 -Version 1.2.0
 ```
 
 ## Usage sources
 
 | Integration | Sources used |
 |---|---|
-| Claude | Claude Code credentials, a browser session, or local Claude logs |
-| GitHub Copilot | GitHub Device Flow sign-in, GitHub CLI token, or a personal access token |
-| Cursor | Cursor browser session |
-| Codex / ChatGPT | Local Codex session logs or a ChatGPT browser session |
-| Antigravity / Gemini | Antigravity local quota service, cached state, local Gemini sessions, or a Gemini API key check |
+| Claude Code | Local Claude Code credentials (`~/.claude/.credentials.json` or macOS Keychain) and `~/.claude/projects` logs |
+| GitHub Copilot | One-click GitHub Device Flow sign-in, GitHub CLI (`gh`) token, or an optional personal access token |
+| Codex | Local Codex CLI session logs (`~/.codex/sessions`) |
+| Antigravity / Gemini | Antigravity local quota service, cached state, `~/.gemini` sessions, or an optional Gemini API key check |
+| Cursor *(macOS only)* | Local Cursor browser session on macOS (not used on Windows) |
 
 Availability depends on the source and account. A local activity count or an
 API-key connectivity check is not a quota percentage. When Antigravity's live
@@ -112,24 +116,17 @@ dotnet run --project Tests\AiUsageTray.Tests.csproj -- --live
 
 | Path | Purpose |
 |---|---|
-| [`Models`](Models) | Settings and usage models |
-| [`Services`](Services) | Provider integrations, polling, tray rendering, and local discovery |
-| [`ViewModels`](ViewModels) | Flyout state |
-| [`Views`](Views) | Flyout and settings windows |
+| [`AiUsageTray.Core`](AiUsageTray.Core) | Shared models, provider integrations, polling coordinator, and view models |
+| [`Services`](Services) | Win32 tray host, startup task, icon renderer, DPAPI secret store, and notifications |
+| [`Views`](Views) | Native Win32 flyout and settings windows |
+| [`AiUsageTray.Mac`](AiUsageTray.Mac) | macOS Avalonia menu bar app, LaunchAgent startup, and Keychain storage |
 | [`Tests`](Tests) | Focused Antigravity quota checks |
 
 ## Privacy and local data
 
-AiUsageTray reads local credentials, session logs, cached state, and, when
-enabled, browser cookies to discover usage. Provider integrations may send
-credentials or session cookies to their respective provider APIs. The live
-Antigravity integration reads local daemon metadata and connects to the
-loopback service; it does not send its daemon token to a remote service.
+On Windows, AiUsageTray **never** reads Chrome or Edge browser cookies and **never** watches your user profile root folder. It reads only local AI tool folders (`~/.claude`, `~/.codex/sessions`, `~/.gemini`), `gh` CLI tokens, and official provider APIs. The live Antigravity integration reads local daemon metadata and connects strictly to the loopback service without sending its daemon token externally.
 
-Preferences are saved in `%APPDATA%\AiUsageTray\settings.json`. Optional API
-keys are stored separately in a DPAPI-protected `secrets.bin` file scoped to
-the current Windows user. Older plaintext keys in `settings.json` are migrated
-to protected storage when the app loads them.
+Preferences are saved in `%APPDATA%\AiUsageTray\settings.json`. Optional API keys and tokens are stored separately in a DPAPI-protected `secrets.bin` file scoped to the current Windows user (and in macOS Keychain on macOS). Older plaintext keys in `settings.json` are migrated automatically to protected storage.
 
 ## Security & verification
 
