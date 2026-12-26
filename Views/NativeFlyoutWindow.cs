@@ -142,12 +142,15 @@ public sealed class NativeFlyoutWindow : IDisposable
         for (int i = 0; i < providers.Count; i++)
         {
             var p = providers[i];
-            h += 14; // top pad + title row
-            if (p.UsedPercentage.HasValue) h += 10; // bar
+            var (primaryBucket, secondaryBuckets) = SplitBuckets(p);
+            bool hasBar = primaryBucket is not null || p.UsedPercentage.HasValue;
+
+            h += 20; // title row
+            if (hasBar) h += 10; // bar
             h += 18; // summary + reset
-            if (p.Buckets.Count > 1) h += p.Buckets.Count * 15;
+            h += secondaryBuckets.Count * 24; // clean pill per secondary/weekly bucket
             if (!string.IsNullOrWhiteSpace(p.ErrorMessage)) h += 16;
-            h += 10; // bottom pad
+            h += i < providers.Count - 1 ? 14 : 6; // divider / bottom pad
         }
         return h + 8;
     }
@@ -307,11 +310,23 @@ public sealed class NativeFlyoutWindow : IDisposable
                 for (int i = 0; i < providers.Count; i++)
                 {
                     var p = providers[i];
-                    Color accent = GetProviderAccent(p);
+                    var (primaryBucket, secondaryBuckets) = SplitBuckets(p);
+                    double? barUsedPct = primaryBucket?.UsedPercentage ?? p.UsedPercentage;
+                    bool isPrimaryExhausted = barUsedPct is >= 100;
+                    bool isAnyExhausted = isPrimaryExhausted
+                        || p.UsedPercentage is >= 100
+                        || p.Buckets.Any(b => b.UsedPercentage >= 100);
+
+                    Color dotColor = isAnyExhausted
+                        ? Color.FromArgb(90, 255, 255, 255)
+                        : GetProviderBaseColor(p.Id);
+                    Color barColor = isAnyExhausted
+                        ? Color.FromArgb(64, 255, 255, 255)
+                        : GetSeverityColor(barUsedPct, dotColor);
 
                     // Dot + DisplayName (+ PlanName)
                     float dotSize = 7f * scale;
-                    using (var dotBrush = new SolidBrush(accent))
+                    using (var dotBrush = new SolidBrush(dotColor))
                     {
                         g.FillEllipse(dotBrush, padX, y + 5f * scale, dotSize, dotSize);
                     }
@@ -319,55 +334,137 @@ public sealed class NativeFlyoutWindow : IDisposable
                     string headerLeft = string.IsNullOrWhiteSpace(p.PlanName)
                         ? p.DisplayName
                         : $"{p.DisplayName} · {p.PlanName}";
-                    g.DrawString(headerLeft, nameFont, primaryBrush, padX + dotSize + 7f * scale, y);
+                    Color titleColor = isAnyExhausted
+                        ? Color.FromArgb(115, 255, 255, 255)
+                        : Color.FromArgb(245, 255, 255, 255);
+                    using (var titleBrush = new SolidBrush(titleColor))
+                    {
+                        g.DrawString(headerLeft, nameFont, titleBrush, padX + dotSize + 7f * scale, y);
+                    }
 
-                    string pctText = p.PercentageDisplay;
-                    var pctSize = g.MeasureString(pctText, nameFont);
-                    g.DrawString(pctText, nameFont, primaryBrush, w - padX - pctSize.Width, y);
+                    string pctText = FormatPercentage(barUsedPct, p.ShowRemaining, primaryBucket is not null ? primaryBucket.Label : null, p.Status);
+                    Color pctColor = isPrimaryExhausted
+                        ? Color.FromArgb(255, 255, 90, 78)
+                        : isAnyExhausted
+                            ? Color.FromArgb(115, 255, 255, 255)
+                            : GetSeverityTextColor(barUsedPct, Color.FromArgb(245, 255, 255, 255));
+                    using (var pctBrush = new SolidBrush(pctColor))
+                    {
+                        var pctSize = g.MeasureString(pctText, nameFont);
+                        g.DrawString(pctText, nameFont, pctBrush, w - padX - pctSize.Width, y);
+                    }
 
                     y += (int)Math.Round(20 * scale);
 
-                    // Progress bar
-                    if (p.UsedPercentage.HasValue)
+                    // Main Progress bar (always 5h when available; grayed when quota is finished)
+                    if (barUsedPct.HasValue)
                     {
                         int barW = w - padX * 2;
-                        int barH = Math.Max(3, (int)Math.Round(4 * scale));
-                        using (var trackBrush = new SolidBrush(Color.FromArgb(38, 255, 255, 255)))
+                        int barH = Math.Max(4, (int)Math.Round(4 * scale));
+                        double displayPct = p.ShowRemaining
+                            ? Math.Clamp(100.0 - barUsedPct.Value, 0, 100)
+                            : Math.Clamp(barUsedPct.Value, 0, 100);
+
+                        Color trackColor = isAnyExhausted
+                            ? Color.FromArgb(22, 255, 255, 255)
+                            : Color.FromArgb(34, 255, 255, 255);
+                        using (var trackBrush = new SolidBrush(trackColor))
                         {
                             FillRoundedRect(g, trackBrush, padX, y, barW, barH, barH / 2f);
                         }
 
-                        double displayPct = p.ShowRemaining
-                            ? Math.Clamp(100.0 - p.UsedPercentage.Value, 0, 100)
-                            : Math.Clamp(p.UsedPercentage.Value, 0, 100);
-                        int fillW = Math.Max(displayPct > 0 ? barH : 0, (int)Math.Round(barW * (displayPct / 100.0)));
+                        int fillW = displayPct > 0 ? Math.Max(barH, (int)Math.Round(barW * (displayPct / 100.0))) : 0;
                         if (fillW > 0)
                         {
-                            using var fillBrush = new SolidBrush(accent);
+                            using var fillBrush = new SolidBrush(barColor);
                             FillRoundedRect(g, fillBrush, padX, y, fillW, barH, barH / 2f);
                         }
                         y += barH + (int)Math.Round(6 * scale);
                     }
 
-                    // Summary + Reset
-                    string summary = p.SummaryDisplay;
-                    g.DrawString(summary, smallFont, mutedBrush, padX, y);
-                    if (!string.IsNullOrWhiteSpace(p.ResetDisplay))
+                    // Primary Summary + Reset
+                    string leftSummary;
+                    string rightReset;
+                    if (primaryBucket is not null)
                     {
-                        var resetSize = g.MeasureString(p.ResetDisplay, smallFont);
-                        g.DrawString(p.ResetDisplay, smallFont, subtleBrush, w - padX - resetSize.Width, y);
+                        leftSummary = isPrimaryExhausted
+                            ? $"{primaryBucket.Label} limit reached"
+                            : $"{primaryBucket.Label} window";
+                        rightReset = FormatResetText(primaryBucket.ResetsAt) is { Length: > 0 } r ? r : "Ready";
                     }
-                    y += (int)Math.Round(16 * scale);
-
-                    if (p.Buckets.Count > 1)
+                    else
                     {
-                        foreach (var b in p.Buckets)
+                        leftSummary = p.SummaryDisplay;
+                        rightReset = p.ResetDisplay;
+                    }
+
+                    Color subLeftColor = isPrimaryExhausted || barUsedPct is >= 90
+                        ? Color.FromArgb(255, 255, 90, 78)
+                        : isAnyExhausted
+                            ? Color.FromArgb(100, 255, 255, 255)
+                            : Color.FromArgb(155, 255, 255, 255);
+                    Color subRightColor = isPrimaryExhausted || barUsedPct is >= 90
+                        ? Color.FromArgb(255, 255, 90, 78)
+                        : isAnyExhausted
+                            ? Color.FromArgb(100, 255, 255, 255)
+                            : Color.FromArgb(130, 255, 255, 255);
+
+                    using (var leftBrush = new SolidBrush(subLeftColor))
+                    {
+                        g.DrawString(leftSummary, smallFont, leftBrush, padX, y);
+                    }
+                    if (!string.IsNullOrWhiteSpace(rightReset))
+                    {
+                        using var rightBrush = new SolidBrush(subRightColor);
+                        var resetSize = g.MeasureString(rightReset, smallFont);
+                        g.DrawString(rightReset, smallFont, rightBrush, w - padX - resetSize.Width, y);
+                    }
+                    y += (int)Math.Round(17 * scale);
+
+                    // Secondary / Weekly limits in clean rounded pills
+                    foreach (var b in secondaryBuckets)
+                    {
+                        int pillH = (int)Math.Round(21 * scale);
+                        int pillW = w - padX * 2;
+                        double bUsed = b.UsedPercentage;
+                        double bVal = p.ShowRemaining ? Math.Clamp(100.0 - bUsed, 0, 100) : Math.Clamp(bUsed, 0, 100);
+
+                        Color pillBg = bUsed >= 100
+                            ? Color.FromArgb(10, 255, 255, 255)
+                            : bUsed >= 70
+                                ? Color.FromArgb(24, 245, 158, 11)
+                                : Color.FromArgb(12, 255, 255, 255);
+                        Color pillText = bUsed >= 90
+                            ? Color.FromArgb(255, 255, 107, 96)
+                            : bUsed >= 70
+                                ? Color.FromArgb(255, 251, 191, 36)
+                                : isAnyExhausted
+                                    ? Color.FromArgb(135, 255, 255, 255)
+                                    : Color.FromArgb(185, 255, 255, 255);
+
+                        using (var pillBrush = new SolidBrush(pillBg))
                         {
-                            double bPct = p.ShowRemaining ? Math.Clamp(100.0 - b.UsedPercentage, 0, 100) : b.UsedPercentage;
-                            string line = $"  {b.Label}: {bPct:0}%";
-                            g.DrawString(line, smallFont, subtleBrush, padX, y);
-                            y += (int)Math.Round(14 * scale);
+                            FillRoundedRect(g, pillBrush, padX, y, pillW, pillH, 6f * scale);
                         }
+
+                        string labelTitle = FormatBucketTitle(b.Label);
+                        string valText = p.ShowRemaining
+                            ? (bUsed >= 100 ? $"{labelTitle}: 0% left (limit reached)" : $"{labelTitle}: {bVal:0}% left")
+                            : (bUsed >= 100 ? $"{labelTitle}: 100% used (limit reached)" : $"{labelTitle}: {bVal:0}% used");
+                        string bReset = FormatResetText(b.ResetsAt);
+
+                        using (var textBrush = new SolidBrush(pillText))
+                        {
+                            float textY = y + (pillH - smallFont.Height) / 2f;
+                            g.DrawString(valText, smallFont, textBrush, padX + 8f * scale, textY);
+                            if (!string.IsNullOrWhiteSpace(bReset))
+                            {
+                                var rSize = g.MeasureString(bReset, smallFont);
+                                g.DrawString(bReset, smallFont, textBrush, w - padX - 8f * scale - rSize.Width, textY);
+                            }
+                        }
+
+                        y += pillH + (int)Math.Round(4 * scale);
                     }
 
                     if (!string.IsNullOrWhiteSpace(p.ErrorMessage))
@@ -381,7 +478,7 @@ public sealed class NativeFlyoutWindow : IDisposable
                     {
                         y += (int)Math.Round(4 * scale);
                         g.DrawLine(dividerPen, padX, y, w - padX, y);
-                        y += (int)Math.Round(8 * scale);
+                        y += (int)Math.Round(9 * scale);
                     }
                 }
             }
@@ -425,19 +522,80 @@ public sealed class NativeFlyoutWindow : IDisposable
         g.FillPath(brush, path);
     }
 
-    private static Color GetProviderAccent(ProviderUsage p)
+    private static (QuotaBucket? Primary, List<QuotaBucket> Secondary) SplitBuckets(ProviderUsage p)
     {
-        if (p.Status is ProviderStatus.Critical or ProviderStatus.Error) return Color.FromArgb(255, 255, 90, 78);
-        if (p.Status == ProviderStatus.Warning) return Color.FromArgb(255, 245, 158, 11);
-        return p.Id switch
-        {
-            "claude" or "antigravity-claude" => Color.FromArgb(255, 217, 119, 87),
-            "cursor" => Color.FromArgb(255, 167, 139, 250),
-            "copilot" => Color.FromArgb(255, 56, 189, 248),
-            "codex" => Color.FromArgb(255, 34, 197, 94),
-            _ => Color.FromArgb(255, 108, 182, 255)
-        };
+        if (p.Buckets.Count <= 1) return (null, []);
+
+        var primary = p.Buckets.FirstOrDefault(b => b.Label.Equals("5h", StringComparison.OrdinalIgnoreCase))
+            ?? p.Buckets[0];
+        var secondary = p.Buckets.Where(b => !ReferenceEquals(b, primary)).ToList();
+        return (primary, secondary);
     }
+
+    private static string FormatPercentage(double? usedPct, bool showRemaining, string? bucketLabel, ProviderStatus status)
+    {
+        if (!usedPct.HasValue)
+        {
+            return status == ProviderStatus.NotConfigured ? "—" : "Active";
+        }
+        double val = showRemaining ? Math.Clamp(100.0 - usedPct.Value, 0, 100) : Math.Clamp(usedPct.Value, 0, 100);
+        string suffix = showRemaining ? "% left" : "%";
+        return string.IsNullOrWhiteSpace(bucketLabel) ? $"{val:0}{suffix}" : $"{val:0}{suffix} ({bucketLabel})";
+    }
+
+    private static string FormatBucketTitle(string label) => label.Equals("weekly", StringComparison.OrdinalIgnoreCase)
+        ? "Weekly"
+        : label;
+
+    private static string FormatResetText(DateTimeOffset? resetsAt)
+    {
+        if (resetsAt is null) return string.Empty;
+        var diff = resetsAt.Value - DateTimeOffset.Now;
+        if (diff <= TimeSpan.Zero) return "Resets soon";
+        if (diff.TotalHours < 1) return $"Resets in {Math.Max(1, (int)diff.TotalMinutes)}m";
+        if (diff.TotalDays < 1) return $"Resets in {(int)diff.TotalHours}h {diff.Minutes}m";
+        return $"Resets {resetsAt.Value.LocalDateTime:MMM d}";
+    }
+
+    private static void DrawRoundedRect(Graphics g, Pen pen, float x, float y, float w, float h, float r)
+    {
+        float d = Math.Min(r * 2, Math.Min(w, h));
+        if (d <= 0.5f)
+        {
+            g.DrawRectangle(pen, x, y, w, h);
+            return;
+        }
+        using var path = new GraphicsPath();
+        path.AddArc(x, y, d, d, 180, 90);
+        path.AddArc(x + w - d, y, d, d, 270, 90);
+        path.AddArc(x + w - d, y + h - d, d, d, 0, 90);
+        path.AddArc(x, y + h - d, d, d, 90, 90);
+        path.CloseFigure();
+        g.DrawPath(pen, path);
+    }
+
+    private static Color GetProviderBaseColor(string id) => id switch
+    {
+        "claude" or "antigravity-claude" => Color.FromArgb(255, 217, 119, 87),
+        "cursor" => Color.FromArgb(255, 167, 139, 250),
+        "copilot" => Color.FromArgb(255, 56, 189, 248),
+        "codex" => Color.FromArgb(255, 34, 197, 94),
+        _ => Color.FromArgb(255, 108, 182, 255)
+    };
+
+    private static Color GetSeverityColor(double? usedPct, Color baseColor) => usedPct switch
+    {
+        >= 90 => Color.FromArgb(255, 255, 90, 78),
+        >= 70 => Color.FromArgb(255, 245, 158, 11),
+        _ => baseColor
+    };
+
+    private static Color GetSeverityTextColor(double? usedPct, Color normalColor) => usedPct switch
+    {
+        >= 90 => Color.FromArgb(255, 255, 90, 78),
+        >= 70 => Color.FromArgb(255, 245, 158, 11),
+        _ => normalColor
+    };
 
     public void Dispose()
     {
