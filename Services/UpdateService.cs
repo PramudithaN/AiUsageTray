@@ -138,6 +138,14 @@ public static class UpdateService
         }
     }
 
+#if STORE_BUILD
+    public static Task DownloadAndInstallAsync(
+        HttpClient client,
+        UpdateInfo update,
+        IProgress<DownloadProgress>? progress = null,
+        CancellationToken ct = default) =>
+        Task.FromException(new InvalidOperationException("Updates are managed by the Microsoft Store."));
+#else
     public static async Task DownloadAndInstallAsync(
         HttpClient client,
         UpdateInfo update,
@@ -224,6 +232,7 @@ public static class UpdateService
             throw;
         }
     }
+#endif
 
     private static Version Normalize(Version v) =>
         new(v.Major, v.Minor, Math.Max(0, v.Build));

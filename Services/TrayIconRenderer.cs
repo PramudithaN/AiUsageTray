@@ -15,11 +15,41 @@ public static partial class TrayIconRenderer
 
     private const int SmCxSmIcon = 49;
     private static nint _lastIconHandle;
+    private static Icon? _lastIcon;
+    private static (bool IsBar, int Size, string? ProviderId, int? RoundedPct, int SeverityTier) _lastIconKey;
+
+    private static int GetSeverityTier(double? severity) => severity switch
+    {
+        >= 90 => 2,
+        >= 70 => 1,
+        _ => 0
+    };
+
+    private static Icon CacheIcon(Bitmap bitmap, (bool IsBar, int Size, string? ProviderId, int? RoundedPct, int SeverityTier) key)
+    {
+        nint hIcon = bitmap.GetHicon();
+        if (_lastIconHandle != 0)
+        {
+            _lastIcon?.Dispose();
+            DestroyIcon(_lastIconHandle);
+        }
+        _lastIconHandle = hIcon;
+        _lastIcon = Icon.FromHandle(hIcon);
+        _lastIconKey = key;
+        return _lastIcon;
+    }
 
     public static Icon CreateLogoWithBarIcon(string? providerId, double? displayPercent, double? usedPercentForColor = null)
     {
         usedPercentForColor ??= displayPercent;
         int size = Math.Clamp(GetSystemMetrics(SmCxSmIcon), 16, 64);
+        int? roundedPct = displayPercent.HasValue ? (int)Math.Round(Math.Clamp(displayPercent.Value, 0, 100)) : null;
+        var key = (true, size, providerId, roundedPct, GetSeverityTier(usedPercentForColor ?? displayPercent));
+        if (_lastIcon is not null && _lastIconKey == key)
+        {
+            return _lastIcon;
+        }
+
         int scale = Math.Max(1, size / 16);
 
         using var bitmap = new Bitmap(size, size);
@@ -68,18 +98,19 @@ public static partial class TrayIconRenderer
             g.FillRectangle(idleBrush, barX, barY, barW, barH);
         }
 
-        nint hIcon = bitmap.GetHicon();
-        if (_lastIconHandle != 0)
-        {
-            DestroyIcon(_lastIconHandle);
-        }
-        _lastIconHandle = hIcon;
-
-        return Icon.FromHandle(hIcon);
+        return CacheIcon(bitmap, key);
     }
 
     public static Icon CreateRingIcon(string? providerId, double? displayPercent, double? usedPercentForColor = null, int size = 64)
     {
+        usedPercentForColor ??= displayPercent;
+        int? roundedPct = displayPercent.HasValue ? (int)Math.Round(Math.Clamp(displayPercent.Value, 0, 100)) : null;
+        var key = (false, size, providerId, roundedPct, GetSeverityTier(usedPercentForColor ?? displayPercent));
+        if (_lastIcon is not null && _lastIconKey == key)
+        {
+            return _lastIcon;
+        }
+
         using var bitmap = new Bitmap(size, size);
         using var g = Graphics.FromImage(bitmap);
 
@@ -136,14 +167,7 @@ public static partial class TrayIconRenderer
         // Draw dynamic provider logo in the center
         DrawProviderLogo(g, providerId, accentColor, size);
 
-        nint hIcon = bitmap.GetHicon();
-        if (_lastIconHandle != 0)
-        {
-            DestroyIcon(_lastIconHandle);
-        }
-        _lastIconHandle = hIcon;
-
-        return Icon.FromHandle(hIcon);
+        return CacheIcon(bitmap, key);
     }
 
     private static Color GetProviderColor(string? providerId) => providerId switch
@@ -284,6 +308,8 @@ public static partial class TrayIconRenderer
 
     public static void DisposeLastHandle()
     {
+        _lastIcon?.Dispose();
+        _lastIcon = null;
         if (_lastIconHandle != 0)
         {
             DestroyIcon(_lastIconHandle);

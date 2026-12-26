@@ -163,19 +163,6 @@ public sealed class PollingCoordinator : IDisposable
     private void SetupLocalLogWatchers()
     {
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string[] directoryRoots =
-        [
-            home,
-            Path.Combine(home, ".claude"),
-            Path.Combine(home, ".codex"),
-            Path.Combine(home, ".gemini"),
-            Path.Combine(home, ".gemini", "antigravity")
-        ];
-        foreach (var dir in directoryRoots)
-        {
-            if (!Directory.Exists(dir)) continue;
-            AddWatcher(dir, "|dirs", SetupLocalLogWatchers, true);
-        }
 
         string[] dirs =
         [

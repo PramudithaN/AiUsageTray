@@ -36,8 +36,6 @@ public sealed class AppSettings
 
     private static readonly string SettingsPath = Path.Combine(SettingsDirectory, "settings.json");
 
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-
     public static AppSettings Load(ISecretStore? secretStore = null)
     {
         var store = secretStore ?? DefaultSecretStore;
@@ -46,7 +44,7 @@ public sealed class AppSettings
             if (File.Exists(SettingsPath))
             {
                 var json = File.ReadAllText(SettingsPath);
-                var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+                var settings = JsonSerializer.Deserialize(json, AppJsonContext.Default.AppSettings) ?? new AppSettings();
                 using var doc = JsonDocument.Parse(json);
                 // Migrate legacy plaintext secrets on the next save.
                 bool migrated = doc.RootElement.TryGetProperty("GitHubPat", out var oldPat) || doc.RootElement.TryGetProperty("GeminiApiKey", out _);
@@ -77,7 +75,7 @@ public sealed class AppSettings
     {
         var store = secretStore ?? DefaultSecretStore;
         Directory.CreateDirectory(SettingsDirectory);
-        var json = JsonSerializer.Serialize(this, JsonOptions);
+        var json = JsonSerializer.Serialize(this, AppJsonContext.Default.AppSettings);
         var tempPath = SettingsPath + ".tmp";
         File.WriteAllText(tempPath, json);
         File.Move(tempPath, SettingsPath, true);
@@ -90,4 +88,11 @@ public sealed class AppSettings
             [nameof(ChatGptSessionToken)] = ChatGptSessionToken
         });
     }
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true)]
+[JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(Dictionary<string, string?>))]
+public partial class AppJsonContext : JsonSerializerContext
+{
 }

@@ -67,8 +67,8 @@ foreach ($rid in $Rids) {
     dotnet publish $csproj `
         -c Release `
         -r $rid `
-        --self-contained true `
-        -p:PublishSingleFile=false `
+        -p:PublishAot=true `
+        -p:StoreBuild=true `
         -p:DebugType=none `
         -p:DebugSymbols=false `
         -p:Version=$Version `

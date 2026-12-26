@@ -19,10 +19,8 @@ public sealed class CursorUsageProvider(HttpClient http, IBrowserCookieReader? c
 
         string? sessionToken = !string.IsNullOrWhiteSpace(settings.CursorSessionToken)
             ? settings.CursorSessionToken.Trim()
-            : settings.UseBrowserCookies
-                ? _cookieReader.GetCookieValue("cursor.com", "WorkosCursorSessionToken")
-                : null;
-        string source = !string.IsNullOrWhiteSpace(settings.CursorSessionToken) ? "Manual Token" : "Browser Cookie";
+            : null;
+        string source = "Manual Token";
 
         if (string.IsNullOrWhiteSpace(sessionToken))
         {
@@ -30,8 +28,8 @@ public sealed class CursorUsageProvider(HttpClient http, IBrowserCookieReader? c
             {
                 Id = Id,
                 DisplayName = DisplayName,
-                UsageSummary = "No Cursor quota session detected",
-                SetupHint = "Sign in to Cursor in Chrome or Edge and enable browser-cookie access in Settings.",
+                UsageSummary = "No Cursor local quota data available",
+                SetupHint = "Cursor does not expose local usage logs; browser cookie reading is disabled.",
                 Status = ProviderStatus.NotConfigured
             };
         }

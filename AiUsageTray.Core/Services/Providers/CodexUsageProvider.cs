@@ -12,11 +12,11 @@ public sealed class CodexUsageProvider(HttpClient http, IBrowserCookieReader? co
     public string Id => "codex";
     public string DisplayName => "Codex / ChatGPT";
 
-    public async Task<ProviderUsage> FetchAsync(AppSettings settings, CancellationToken ct)
+    public Task<ProviderUsage> FetchAsync(AppSettings settings, CancellationToken ct)
     {
         if (!settings.EnableCodex)
         {
-            return new ProviderUsage { Id = Id, DisplayName = DisplayName, UsageSummary = "Disabled" };
+            return Task.FromResult(new ProviderUsage { Id = Id, DisplayName = DisplayName, UsageSummary = "Disabled" });
         }
 
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -26,30 +26,17 @@ public sealed class CodexUsageProvider(HttpClient http, IBrowserCookieReader? co
         if (Directory.Exists(sessionsDir))
         {
             var latest = TryReadLatestCodexRateLimit(sessionsDir);
-            if (latest is not null) return latest;
+            if (latest is not null) return Task.FromResult(latest);
         }
 
-        // 2. Check manual or chatgpt.com session cookie
-        string? sessionToken = !string.IsNullOrWhiteSpace(settings.ChatGptSessionToken)
-            ? settings.ChatGptSessionToken.Trim()
-            : settings.UseBrowserCookies
-                ? _cookieReader.GetCookieValue("chatgpt.com", "__Secure-next-auth.session-token")
-                : null;
-
-        if (!string.IsNullOrWhiteSpace(sessionToken))
-        {
-            var webResult = await TryFetchChatGptAccountCheckAsync(sessionToken, ct);
-            if (webResult is not null) return webResult;
-        }
-
-        return new ProviderUsage
+        return Task.FromResult(new ProviderUsage
         {
             Id = Id,
             DisplayName = DisplayName,
-            UsageSummary = "No Codex session logs or ChatGPT cookie found",
-            SetupHint = "Sign in to ChatGPT or use Codex at least once so local rate-limit data is recorded.",
+            UsageSummary = "No Codex session logs found",
+            SetupHint = "Use Codex at least once so local rate-limit data is recorded in ~/.codex/sessions.",
             Status = ProviderStatus.NotConfigured
-        };
+        });
     }
 
     private ProviderUsage? TryReadLatestCodexRateLimit(string sessionsDir)

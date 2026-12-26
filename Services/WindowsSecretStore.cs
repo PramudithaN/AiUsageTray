@@ -20,15 +20,24 @@ public sealed class WindowsSecretStore : ISecretStore
             Entropy,
             DataProtectionScope.CurrentUser);
 
-        var dict = JsonSerializer.Deserialize<Dictionary<string, string?>>(decrypted);
-        return dict ?? new Dictionary<string, string?>();
+        var dict = JsonSerializer.Deserialize(decrypted, AppJsonContext.Default.DictionaryStringString);
+        if (dict is null) return new Dictionary<string, string?>();
+
+        var result = new Dictionary<string, string?>(dict.Count);
+        foreach (var kv in dict) result[kv.Key] = kv.Value;
+        return result;
     }
 
     public void SaveSecrets(IReadOnlyDictionary<string, string?> secrets)
     {
         Directory.CreateDirectory(AppSettings.SettingsDirectory);
+        var dict = new Dictionary<string, string>(secrets.Count);
+        foreach (var kv in secrets)
+        {
+            if (kv.Value is not null) dict[kv.Key] = kv.Value;
+        }
         byte[] secretBytes = ProtectedData.Protect(
-            JsonSerializer.SerializeToUtf8Bytes(secrets),
+            JsonSerializer.SerializeToUtf8Bytes(dict, AppJsonContext.Default.DictionaryStringString),
             Entropy,
             DataProtectionScope.CurrentUser);
 

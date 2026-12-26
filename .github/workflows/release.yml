@@ -55,10 +55,7 @@ jobs:
             dotnet publish AiUsageTray.csproj `
               -c Release `
               -r $rid `
-              --self-contained true `
-              -p:PublishSingleFile=true `
-              -p:IncludeNativeLibrariesForSelfExtract=true `
-              -p:EnableCompressionInSingleFile=true `
+              -p:PublishAot=true `
               -p:DebugType=none `
               -p:DebugSymbols=false `
               -p:Version=$ver `

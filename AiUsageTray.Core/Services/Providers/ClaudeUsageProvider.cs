@@ -54,19 +54,7 @@ public sealed class ClaudeUsageProvider(HttpClient http, IBrowserCookieReader? c
             catch { /* Fall through to cookie / local logs */ }
         }
 
-        // 2. Try manual or browser sessionKey cookie for claude.ai
-        string? sessionKey = !string.IsNullOrWhiteSpace(settings.ClaudeSessionKey)
-            ? settings.ClaudeSessionKey.Trim()
-            : settings.UseBrowserCookies
-                ? _cookieReader.GetCookieValue("claude.ai", "sessionKey")
-                : null;
-        if (!string.IsNullOrWhiteSpace(sessionKey))
-        {
-            var result = await FetchWebCookieUsageAsync(sessionKey, ct);
-            if (result is not null) return result;
-        }
-
-        // 3. Fallback: local ~/.claude/projects/**/*.jsonl token count today
+        // 2. Fallback: local ~/.claude/projects/**/*.jsonl token count today
         string projectsDir = Path.Combine(home, ".claude", "projects");
         if (Directory.Exists(projectsDir))
         {
@@ -90,8 +78,8 @@ public sealed class ClaudeUsageProvider(HttpClient http, IBrowserCookieReader? c
         {
             Id = Id,
             DisplayName = DisplayName,
-            UsageSummary = "No Claude Code credentials or browser session found",
-            SetupHint = "Sign in to Claude in Chrome/Edge or run Claude Code to create local usage logs.",
+            UsageSummary = "No Claude Code credentials or local logs found",
+            SetupHint = "Run Claude Code to create local credentials or usage logs in ~/.claude.",
             Status = ProviderStatus.NotConfigured
         };
     }
