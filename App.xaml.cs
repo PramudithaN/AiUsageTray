@@ -40,6 +40,10 @@ public partial class App : Application
 
         AppSettings.DefaultSecretStore = new WindowsSecretStore();
         _settings = AppSettings.Load();
+        if (_settings.RunAtStartup)
+        {
+            StartupService.EnsureUnpackagedPathSynced();
+        }
         Wpf.Ui.Appearance.ApplicationThemeManager.ApplySystemTheme();
         _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         _antigravityHttpClient = new HttpClient(new HttpClientHandler

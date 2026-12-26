@@ -96,11 +96,25 @@ public partial class SettingsWindow : FluentWindow
         AboutPage.Visibility = tag == "About" ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private async Task ApplyStartupSettingAsync(bool requested)
+    {
+        bool actual = await StartupService.SetEnabledAsync(requested);
+        if (_settings.RunAtStartup != actual)
+        {
+            _settings.RunAtStartup = actual;
+            _settings.Save();
+        }
+        if (RunAtStartupCheck.IsChecked != actual)
+        {
+            RunAtStartupCheck.IsChecked = actual;
+        }
+    }
+
     private void SaveCurrentSettings()
     {
         bool startup = RunAtStartupCheck.IsChecked == true;
         _settings.RunAtStartup = startup;
-        _ = StartupService.SetEnabledAsync(startup);
+        _ = ApplyStartupSettingAsync(startup);
 
         _settings.ShowTaskbarPill = BarStyleRadio.IsChecked == true;
         _settings.ShowRemainingPercentage = RemainingPctRadio.IsChecked == true;
