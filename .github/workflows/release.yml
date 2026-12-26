@@ -147,7 +147,7 @@ jobs:
 
           for RID in osx-arm64 osx-x64; do
             PUB_DIR="publish/$RID"
-            APP_DIR="stage/$RID/AI Usage Tray.app"
+            APP_DIR="stage/$RID/AiUsageTray.app"
             rm -rf "$PUB_DIR" "stage/$RID"
             dotnet publish AiUsageTray.Mac/AiUsageTray.Mac.csproj \
               -c Release \
@@ -173,7 +173,7 @@ jobs:
             fi
 
             DMG_PATH="dist/AiUsageTray-$RID.dmg"
-            hdiutil create -volname "AI Usage Tray" \
+            hdiutil create -volname "AiUsageTray" \
               -srcfolder "stage/$RID" \
               -ov -format UDZO \
               "$DMG_PATH"
@@ -231,7 +231,7 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
-          name: AI Usage Tray ${{ steps.version.outputs.tag }}
+          name: AiUsageTray ${{ steps.version.outputs.tag }}
           generate_release_notes: true
           body: |
             ## Downloads
@@ -243,12 +243,12 @@ jobs:
             - **macOS Intel (x64):** `AiUsageTray-osx-x64.dmg`
             - **Checksums:** `SHA256SUMS.txt`
 
-            No admin rights required on Windows (direct installer installs per-user to `%LocalAppData%\Programs\AI Usage Tray`).
+            No admin rights required on Windows (direct installer installs per-user to `%LocalAppData%\Programs\AiUsageTray`).
 
             > **Note on Windows SmartScreen:** The **Microsoft Store** version is signed and shows no SmartScreen warning. Direct GitHub `.exe` downloads are unsigned and may show *"Windows protected your PC"* on first launch — click **More info → Run anyway** (or install from the Microsoft Store).
-            > **Note on macOS Gatekeeper:** The `.dmg` builds are ad-hoc signed (not notarized with an Apple Developer ID). After dragging **AI Usage Tray.app** to `/Applications`, clear the macOS quarantine flag in Terminal:
+            > **Note on macOS Gatekeeper:** The `.dmg` builds are ad-hoc signed (not notarized with an Apple Developer ID). After dragging **AiUsageTray.app** to `/Applications`, clear the macOS quarantine flag in Terminal:
             > ```bash
-            > xattr -cr "/Applications/AI Usage Tray.app"
+            > xattr -cr "/Applications/AiUsageTray.app"
             > ```
             > Or attempt to open the app once, then go to **System Settings → Privacy & Security → Open Anyway**.
           files: |

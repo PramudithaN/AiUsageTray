@@ -4,7 +4,7 @@
         xmlns:models="using:AiUsageTray.Models"
         x:Class="AiUsageTray.Mac.Views.UsageFlyoutWindow"
         x:DataType="vm:FlyoutViewModel"
-        Title="AI Usage Tray"
+        Title="AiUsageTray"
         Width="370"
         MaxHeight="540"
         SizeToContent="Height"
@@ -20,7 +20,7 @@
       <!-- Header -->
       <Grid ColumnDefinitions="*,Auto,Auto">
         <StackPanel Grid.Column="0" VerticalAlignment="Center">
-          <TextBlock Text="AI Usage Tray" FontSize="15" FontWeight="SemiBold" Foreground="#F1F5F9" />
+          <TextBlock Text="AiUsageTray" FontSize="15" FontWeight="SemiBold" Foreground="#F1F5F9" />
           <TextBlock Text="{Binding LastUpdatedText}" FontSize="11" Foreground="#94A3B8" />
         </StackPanel>
 

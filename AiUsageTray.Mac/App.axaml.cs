@@ -70,7 +70,7 @@ public sealed class App : Application
 
             _trayIcon = new TrayIcon
             {
-                ToolTipText = "AI Usage Tray (loading...)",
+                ToolTipText = "AiUsageTray (loading...)",
                 Icon = MacTrayIconRenderer.RenderIcon(null, null),
                 Menu = BuildMenu(),
                 IsVisible = true
@@ -111,7 +111,7 @@ public sealed class App : Application
 
         menu.Items.Add(new NativeMenuItemSeparator());
 
-        var quitItem = new NativeMenuItem("Quit AI Usage Tray");
+        var quitItem = new NativeMenuItem("Quit AiUsageTray");
         quitItem.Click += (_, _) =>
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -139,8 +139,8 @@ public sealed class App : Application
             {
                 _trayIcon.Icon = MacTrayIconRenderer.RenderIcon(top?.UsedPercentage, top?.Status);
                 _trayIcon.ToolTipText = top is not null
-                    ? $"AI Usage Tray — {top.DisplayName}: {top.UsedPercentage:0}% used"
-                    : "AI Usage Tray — Ready";
+                    ? $"AiUsageTray — {top.DisplayName}: {top.UsedPercentage:0}% used"
+                    : "AiUsageTray — Ready";
             }
         });
     }

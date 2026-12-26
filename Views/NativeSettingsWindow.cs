@@ -124,7 +124,7 @@ public sealed class NativeSettingsWindow
         _hwnd = Win32Interop.CreateWindowExW(
             0,
             className,
-            "AI Usage Tray Settings",
+            "AiUsageTray Settings",
             Win32Interop.WsOverlapped | Win32Interop.WsCaption | Win32Interop.WsSysMenu,
             x, y, width, height,
             0, 0, hInstance, 0);
@@ -214,7 +214,7 @@ public sealed class NativeSettingsWindow
         y += 24;
 
         var ver = Assembly.GetExecutingAssembly().GetName().Version;
-        string verText = ver is not null ? $"AI Usage Tray — Release v{ver.Major}.{ver.Minor}.{ver.Build}" : "AI Usage Tray";
+        string verText = ver is not null ? $"AiUsageTray — Release v{ver.Major}.{ver.Minor}.{ver.Build}" : "AiUsageTray";
         CreateLabel(hInstance, verText, lx, y + 3, 270, 20);
         CreateButton(hInstance, "GitHub", IdOpenRepo, lx + 330, y, 78, 25);
         CreateButton(hInstance, "Sponsor", IdOpenSponsor, lx + 414, y, 78, 25);

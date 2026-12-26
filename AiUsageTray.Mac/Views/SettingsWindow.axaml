@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="AiUsageTray.Mac.Views.SettingsWindow"
-        Title="AI Usage Tray Settings"
+        Title="AiUsageTray Settings"
         Width="460"
         Height="620"
         CanResize="False"

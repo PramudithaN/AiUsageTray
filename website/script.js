@@ -179,7 +179,7 @@
 
   if (macCopyCmdBtn) {
     macCopyCmdBtn.addEventListener('click', async () => {
-      const cmd = 'xattr -cr "/Applications/AI Usage Tray.app"';
+      const cmd = 'xattr -cr "/Applications/AiUsageTray.app"';
       try {
         await navigator.clipboard.writeText(cmd);
         macCopyCmdBtn.textContent = 'Copied!';

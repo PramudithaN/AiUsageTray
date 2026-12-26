@@ -43,9 +43,9 @@ without keeping their dashboards open.
 - **Windows (Recommended):** [Get AiUsageTray on the Microsoft Store](https://apps.microsoft.com/detail/9PN5L4H8RQLF) (Store-signed, automatic updates, no SmartScreen warnings).
 - **Windows & macOS (Direct Download):** Download the standalone Windows installer (`.exe`), portable `.zip`, or macOS `.dmg` from [GitHub Releases](https://github.com/PramudithaN/AiUsageTray/releases/latest).
 
-> **macOS Gatekeeper (unsigned `.dmg`):** After dragging **AI Usage Tray.app** to `/Applications`, clear the macOS quarantine flag in Terminal:
+> **macOS Gatekeeper (unsigned `.dmg`):** After dragging **AiUsageTray.app** to `/Applications`, clear the macOS quarantine flag in Terminal:
 > ```bash
-> xattr -cr "/Applications/AI Usage Tray.app"
+> xattr -cr "/Applications/AiUsageTray.app"
 > ```
 > Or try opening the app once, then go to **System Settings → Privacy & Security → Open Anyway**.
 

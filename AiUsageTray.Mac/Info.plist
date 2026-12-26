@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>AI Usage Tray</string>
+    <string>AiUsageTray</string>
     <key>CFBundleDisplayName</key>
-    <string>AI Usage Tray</string>
+    <string>AiUsageTray</string>
     <key>CFBundleIdentifier</key>
     <string>com.pramudithan.aiusagetray</string>
     <key>CFBundleVersion</key>

@@ -109,7 +109,7 @@ internal static class Program
 
             _pendingUpdate = update;
             WindowsNotificationService.ShowToast(
-                $"AI Usage Tray {update.Tag} is available",
+                $"AiUsageTray {update.Tag} is available",
                 "Open Settings → About to download and install the update.");
         }
         catch

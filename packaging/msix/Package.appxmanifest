@@ -47,7 +47,7 @@
           <desktop:StartupTask
             TaskId="AiUsageTrayStartup"
             Enabled="true"
-            DisplayName="AI Usage Tray" />
+            DisplayName="AiUsageTray" />
         </desktop:Extension>
       </Extensions>
     </Application>

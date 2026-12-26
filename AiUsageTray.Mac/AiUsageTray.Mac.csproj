@@ -13,7 +13,7 @@
     <Version>1.1.1</Version>
     <Company>Pramuditha Nadun</Company>
     <Authors>Pramuditha Nadun</Authors>
-    <Product>AI Usage Tray</Product>
+    <Product>AiUsageTray</Product>
   </PropertyGroup>
 
   <ItemGroup>
