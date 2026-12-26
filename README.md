@@ -9,7 +9,7 @@
 # AiUsageTray
 
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![NativeAOT Win32](https://img.shields.io/badge/NativeAOT-Win32_%26_macOS-0078D4?style=for-the-badge&logo=windows&logoColor=white)
+![WPF-UI Windows & macOS](https://img.shields.io/badge/WPF--UI-Windows_%26_macOS-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-12-239120?style=for-the-badge&logo=csharp&logoColor=white)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9PN5L4H8RQLF)
 
@@ -26,10 +26,10 @@ without keeping their dashboards open.
 
 ## Features
 
-- Ultra-lightweight **NativeAOT Win32** app on Windows (~10 MB MSIX bundle) with instant startup and minimal memory usage, plus an **Avalonia** menu bar app on macOS.
-- A single native system tray icon with two selectable styles (**Logo + Progress Bar** or **Circular Ring**) that dynamically displays the most-used available provider (below 100%, or 100% if all are exhausted).
+- Modern **Windows 11 Fluent Mica** UI built with **WPF + WPF-UI** on Windows, plus a native **Avalonia** menu bar app on macOS.
+- A single system tray icon with two selectable styles (**Logo + Progress Bar** or **Circular Ring**) that dynamically displays the most-used available provider (below 100%, or 100% if all are exhausted).
 - Switch between **% left (remaining)** and **% used** across the tray icon, progress bars, and `5h` / `weekly` limits.
-- A clean dark flyout with a dedicated **5-hour progress bar**, **weekly limit pills**, clear reset countdowns, warning colors (amber/red), and faded/gray styling when a quota is reached. Disabled and unconfigured providers stay hidden.
+- A clean, scroll-free dark flyout with uniform 3-line cards: high-priority **5-hour progress bar** (colored strictly by 5h usage), subtle inline **Weekly** status dot (`● Weekly XX%`), rich dark hover tooltips with full reset breakdowns, and dimmed **Limit reached** styling when a quota is exhausted. Disabled and unconfigured providers stay hidden.
 - Integrations for **Claude Code**, **GitHub Copilot**, **Codex**, and **Antigravity / Gemini** (plus **Cursor** on macOS).
 - Antigravity's local service shows **Gemini Models** and **Claude & GPT Models** as separate rows with both `5h` and `weekly` windows, automatically syncing when Antigravity starts.
 - Optional Windows/macOS notifications at 80% and 95% usage thresholds.
@@ -70,16 +70,16 @@ context menu. Settings lets you pick the taskbar icon style, switch between
 remaining vs. used %, choose providers, enable Windows startup, configure
 notifications, and manage optional keys.
 
-To publish a NativeAOT Windows executable (requires Visual Studio C++ Build Tools):
+To publish a self-contained single-file Windows executable:
 
 ```powershell
-dotnet publish AiUsageTray.csproj -c Release -r win-x64 -p:PublishAot=true
+dotnet publish AiUsageTray.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 ```
 
-To build the Microsoft Store `.msixbundle` (NativeAOT + `StoreBuild=true`):
+To build the Microsoft Store `.msixbundle` (`StoreBuild=true`):
 
 ```powershell
-.\packaging\msix\build-msix.ps1 -Version 1.2.0
+.\packaging\msix\build-msix.ps1 -Version 1.2.1
 ```
 
 ## Usage sources
@@ -117,8 +117,8 @@ dotnet run --project Tests\AiUsageTray.Tests.csproj -- --live
 | Path | Purpose |
 |---|---|
 | [`AiUsageTray.Core`](AiUsageTray.Core) | Shared models, provider integrations, polling coordinator, and view models |
-| [`Services`](Services) | Win32 tray host, startup task, icon renderer, DPAPI secret store, and notifications |
-| [`Views`](Views) | Native Win32 flyout and settings windows |
+| [`Services`](Services) | Startup task, icon renderer, DPAPI secret store, and Windows notifications |
+| [`Views`](Views) | WPF + WPF-UI Fluent Mica flyout and settings windows |
 | [`AiUsageTray.Mac`](AiUsageTray.Mac) | macOS Avalonia menu bar app, LaunchAgent startup, and Keychain storage |
 | [`Tests`](Tests) | Focused Antigravity quota checks |
 

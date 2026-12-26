@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $false)]
-    [string]$Version = "1.1.3",
+    [string]$Version = "1.2.1",
 
     [Parameter(Mandatory = $false)]
     [string[]]$Rids = @("win-x64", "win-arm64")
@@ -67,7 +67,8 @@ foreach ($rid in $Rids) {
     dotnet publish $csproj `
         -c Release `
         -r $rid `
-        -p:PublishAot=true `
+        --self-contained true `
+        -p:PublishSingleFile=false `
         -p:StoreBuild=true `
         -p:DebugType=none `
         -p:DebugSymbols=false `

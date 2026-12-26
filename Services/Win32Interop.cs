@@ -319,6 +319,9 @@ internal static partial class Win32Interop
     [LibraryImport("dwmapi.dll")]
     public static partial int DwmSetWindowAttribute(nint hwnd, int attr, ref uint attrValue, int attrSize);
 
+    [LibraryImport("uxtheme.dll", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial int SetWindowTheme(nint hWnd, string? pszSubAppName, string? pszSubIdList);
+
     [LibraryImport("gdi32.dll", StringMarshalling = StringMarshalling.Utf16)]
     public static partial nint CreateFontW(
         int cHeight, int cWidth, int cEscapement, int cOrientation, int cWeight,

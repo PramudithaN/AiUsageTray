@@ -183,7 +183,7 @@ public static partial class TrayIconRenderer
     private static void DrawProviderLogo(Graphics g, string? providerId, Color color, int size) =>
         DrawProviderLogoAt(g, providerId, color, size / 2f, size / 2f, size * 0.23f);
 
-    private static void DrawProviderLogoAt(Graphics g, string? providerId, Color color, float cx, float cy, float r)
+    internal static void DrawProviderLogoAt(Graphics g, string? providerId, Color color, float cx, float cy, float r)
     {
         using var brush = new SolidBrush(color);
 
