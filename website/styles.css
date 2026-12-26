@@ -904,6 +904,60 @@ code {
   color: var(--ink-muted);
 }
 
+.step-card p a,
+.faq-item p a {
+  color: var(--crimson);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(186, 0, 0, 0.28);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.step-card p a:hover,
+.faq-item p a:hover {
+  color: var(--brand-red);
+  border-bottom-color: var(--brand-red);
+}
+
+.step-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+}
+
+.step-link-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--crimson);
+  background: rgba(186, 0, 0, 0.08);
+  border: 1px solid rgba(186, 0, 0, 0.16);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.step-link-pill:hover {
+  background: rgba(186, 0, 0, 0.14);
+  border-color: rgba(186, 0, 0, 0.32);
+  transform: translateY(-1px);
+}
+
+.step-link-pill--muted {
+  color: var(--ink-muted);
+  background: rgba(17, 19, 24, 0.05);
+  border-color: rgba(17, 19, 24, 0.1);
+}
+
+.step-link-pill--muted:hover {
+  color: var(--ink);
+  background: rgba(17, 19, 24, 0.09);
+  border-color: rgba(17, 19, 24, 0.2);
+}
+
 /* Features + Preview */
 .features-layout {
   display: grid;
